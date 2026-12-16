@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seguimiento de investigaciones</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><path d=%22M8 1l7 7-7 7-7-7z%22 fill=%22%232457d6%22/></svg>">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◆</span>
+      <div>
+        <h1>Seguimiento de investigaciones</h1>
+        <p id="subtitulo" class="muted">Cargando…</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-vista="panel" class="activa">Panel</button>
+      <button data-vista="tareas">Tareas</button>
+      <button data-vista="gantt">Gantt</button>
+      <button data-vista="proyectos">Investigaciones</button>
+      <button data-vista="equipo">Equipo</button>
+    </nav>
+    <div class="acciones">
+      <span id="estadoGuardado" class="pill"></span>
+      <button id="btnGuardar" class="primario" disabled>Guardar en GitHub</button>
+      <button id="btnAjustes" class="icono" title="Ajustes">⚙</button>
+    </div>
+  </header>
+
+  <main id="vista"></main>
+
+  <dialog id="modal">
+    <form method="dialog" id="modalForm">
+      <h2 id="modalTitulo"></h2>
+      <div id="modalCuerpo"></div>
+      <div class="modal-pie">
+        <button type="button" id="modalEliminar" class="peligro">Eliminar</button>
+        <span class="espacio"></span>
+        <button type="button" id="modalCancelar">Cancelar</button>
+        <button type="submit" id="modalAceptar" class="primario">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="assets/config.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
