@@ -25,6 +25,12 @@
   const LS_BORRADOR = 'si-borrador';
   const NOMBRE_ESTADO = Object.fromEntries(ESTADOS);
   const NOMBRE_ESTADO_P = Object.fromEntries(ESTADOS_PROYECTO);
+  // localStorage puede no estar disponible (navegación privada, marcos aislados)
+  const almacen = {
+    get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } },
+    del: (k) => { try { localStorage.removeItem(k); } catch (e) { /* sin almacenamiento */ } },
+  };
 
   // ---------- Estado ----------
   let datos = { version: 1, asistentes: [], proyectos: [], tareas: [] };
@@ -38,7 +44,7 @@
     { owner: '', repo: '', branch: 'main', ruta: 'data/datos.json', token: '', usuario: '' },
     detectarRepo(),
     window.SI_CONFIG || {},
-    JSON.parse(localStorage.getItem(LS_CONFIG) || '{}')
+    JSON.parse(almacen.get(LS_CONFIG) || '{}')
   );
 
   function detectarRepo() {
@@ -131,10 +137,10 @@
       }
     }
     normalizar();
-    const borrador = JSON.parse(localStorage.getItem(LS_BORRADOR) || 'null');
+    const borrador = JSON.parse(almacen.get(LS_BORRADOR) || 'null');
     if (borrador && borrador.datos && confirm('Hay cambios sin guardar de una sesión anterior en este navegador. ¿Quieres recuperarlos?')) {
       datos = borrador.datos; normalizar(); marcarSucio(true);
-    } else if (borrador) localStorage.removeItem(LS_BORRADOR);
+    } else if (borrador) almacen.del(LS_BORRADOR);
     $('#subtitulo').textContent = 'Datos: ' + origen;
     actualizarEstado();
     render();
@@ -153,8 +159,8 @@
 
   function marcarSucio(v = true) {
     sucio = v;
-    if (v) localStorage.setItem(LS_BORRADOR, JSON.stringify({ datos, fecha: new Date().toISOString() }));
-    else localStorage.removeItem(LS_BORRADOR);
+    if (v) almacen.set(LS_BORRADOR, JSON.stringify({ datos, fecha: new Date().toISOString() }));
+    else almacen.del(LS_BORRADOR);
     actualizarEstado();
   }
   function actualizarEstado() {
@@ -378,16 +384,16 @@
         $('#ajArchivo', c).onchange = (e) => importar(e.target.files[0]);
         $('#ajRecargar', c).onclick = () => {
           if (sucio && !confirm('Perderás los cambios sin guardar. ¿Recargar?')) return;
-          localStorage.removeItem(LS_BORRADOR); sucio = false; $('#modal').close(); cargar();
+          almacen.del(LS_BORRADOR); sucio = false; $('#modal').close(); cargar();
         };
       },
       alGuardar: (c) => {
         const repoCambio = ['owner', 'repo', 'branch', 'ruta'].some((k) => val(c, k) !== config[k]);
         ['usuario', 'owner', 'repo', 'branch', 'ruta', 'token'].forEach((k) => { config[k] = val(c, k); });
-        localStorage.setItem(LS_CONFIG, JSON.stringify(config));
+        almacen.set(LS_CONFIG, JSON.stringify(config));
         actualizarEstado(); toast('Ajustes guardados');
         if (repoCambio && (!sucio || confirm('Cambiaste el repositorio. ¿Cargar los datos de ahí? (se descartan cambios sin guardar)'))) {
-          localStorage.removeItem(LS_BORRADOR); sucio = false; cargar();
+          almacen.del(LS_BORRADOR); sucio = false; cargar();
         }
       },
     });
