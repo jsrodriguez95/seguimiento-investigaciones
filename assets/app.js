@@ -78,13 +78,16 @@
   const asistente = (id) => datos.asistentes.find((a) => a.id === id);
   const tarea = (id) => datos.tareas.find((t) => t.id === id);
   const tareasDe = (pid) => datos.tareas.filter((t) => t.proyectoId === pid);
+  // Las tareas pueden no tener fechas todavía
+  const duracion = (t) => (t.inicio && t.fin ? Math.max(1, dias(t.inicio, t.fin) + 1) : 1);
+  const porFin = (a, b) => (a.fin || '9999').localeCompare(b.fin || '9999');
   const estaVencida = (t) => t.estado !== 'completada' && t.fin && t.fin < hoyISO();
 
   function avanceProyecto(pid) {
     const ts = tareasDe(pid);
     if (!ts.length) return 0;
     let peso = 0, suma = 0;
-    ts.forEach((t) => { const w = Math.max(1, dias(t.inicio, t.fin) + 1); peso += w; suma += w * (t.avance || 0); });
+    ts.forEach((t) => { const w = duracion(t); peso += w; suma += w * (t.avance || 0); });
     return Math.round(suma / peso);
   }
   function rangoProyecto(pid) {
@@ -164,7 +167,7 @@
       t.valores = t.valores || {}; if (t.faseId && !t.hitoId) t.hitoId = t.faseId; delete t.faseId; delete t.hito; t.hitoId = t.hitoId || ''; t.categoriaId = t.categoriaId || '';
       t.asignados = t.asignados || []; t.dependencias = t.dependencias || []; t.comentarios = t.comentarios || [];
       t.avance = Number(t.avance) || 0; t.estado = t.estado || 'pendiente';
-      if (!t.fin) t.fin = t.inicio; if (!t.inicio) t.inicio = t.fin || hoyISO(); if (!t.fin) t.fin = t.inicio;
+      t.inicio = t.inicio || ''; t.fin = t.fin || '';
     });
   }
 
@@ -254,7 +257,7 @@
   function estadoHito(p, h) {
     const tf = tareasDe(p.id).filter((t) => t.hitoId === h.id);
     const hechas = tf.filter((t) => t.estado === 'completada').length;
-    let w = 0, sm = 0; tf.forEach((t) => { const d = dias(t.inicio, t.fin) + 1; w += d; sm += d * t.avance; });
+    let w = 0, sm = 0; tf.forEach((t) => { const d = duracion(t); w += d; sm += d * t.avance; });
     const avance = w ? Math.round(sm / w) : 0;
     const cumplido = tf.length > 0 && hechas === tf.length;
     const faltan = h.fecha ? dias(hoyISO(), h.fecha) : null;
@@ -355,8 +358,8 @@
       `<div class="completo sub-grid" id="extraCont">${extraHtml(t.proyectoId)}</div>`,
       campo('Asignada a', datos.asistentes.length ? `<div class="casillas">${datos.asistentes.map((a) => `<label><input type="checkbox" name="asignados" value="${a.id}" ${t.asignados.includes(a.id) ? 'checked' : ''}><span class="punto" style="background:${a.color}"></span>${esc(a.nombre)}</label>`).join('')}</div>` : '<span class="muted">Agrega asistentes en la pestaña Equipo.</span>', true),
       campo('Comentarios y seguimiento', `<div>${t.comentarios.map((c) => `<div class="comentario"><div class="autor">${esc(c.autor || 'Anónimo')} · ${fmt(c.fecha)}</div>${esc(c.texto)}</div>`).join('') || '<p class="muted">Sin comentarios aún.</p>'}</div><textarea name="nuevoComentario" placeholder="Agregar un comentario de avance…"></textarea>`, true),
-      campo('Inicio', `<input type="date" name="inicio" required value="${t.inicio}">`),
-      campo('Fin', `<input type="date" name="fin" required value="${t.fin}">`),
+      campo('Inicio', `<input type="date" name="inicio" value="${t.inicio}">`),
+      campo('Fin', `<input type="date" name="fin" value="${t.fin}">`),
       campo('Avance: <span id="avVal">' + t.avance + '%</span>', `<input type="range" name="avance" min="0" max="100" step="5" value="${t.avance}">`),
       campo('Prioridad', `<select name="prioridad">${opciones(PRIORIDADES, t.prioridad)}</select>`),
       campo('Depende de', `<div id="depsCont">${depsHtml(t.proyectoId)}</div>`, true),
@@ -374,7 +377,7 @@
       },
       alGuardar: (c) => {
         const inicio = val(c, 'inicio'), fin = val(c, 'fin');
-        if (fin < inicio) { toast('La fecha de fin no puede ser anterior al inicio.'); return false; }
+        if (inicio && fin && fin < inicio) { toast('La fecha de fin no puede ser anterior al inicio.'); return false; }
         const antes = t.estado;
         const pid = val(c, 'proyectoId'); const p = proyecto(pid) || {};
         const valores = {};
@@ -634,7 +637,7 @@
 
   // Avance que debería llevar un proyecto según el calendario de sus tareas
   function avanceEsperado(pid) {
-    const ts = tareasDe(pid); if (!ts.length) return 0;
+    const ts = tareasDe(pid).filter((t) => t.inicio && t.fin); if (!ts.length) return 0;
     const hoy = hoyISO(); let peso = 0, suma = 0;
     ts.forEach((t) => {
       const dur = Math.max(1, dias(t.inicio, t.fin) + 1); peso += dur;
@@ -652,12 +655,12 @@
     const hoy = hoyISO(), en14 = sumar(hoy, 14);
     const ts = tareasDe(p.id);
     const abiertas = ts.filter((t) => t.estado !== 'completada');
-    const vencidas = abiertas.filter(estaVencida).sort((a, b) => a.fin.localeCompare(b.fin));
-    const proximas = abiertas.filter((t) => t.fin >= hoy && t.fin <= en14).sort((a, b) => a.fin.localeCompare(b.fin));
+    const vencidas = abiertas.filter(estaVencida).sort(porFin);
+    const proximas = abiertas.filter((t) => t.fin >= hoy && t.fin <= en14).sort(porFin);
     const av = avanceProyecto(p.id), esp = avanceEsperado(p.id), dif = av - esp;
     const r = rangoProyecto(p.id); const finP = p.fin || r.fin;
     const restan = finP ? dias(hoy, finP) : null;
-    const ritmo = !ts.length ? ['Sin tareas', 'muted'] : dif >= -5 ? ['Al día', 'ok'] : dif >= -15 ? [`Algo atrasado (${dif} pts)`, 'alerta'] : [`Atrasado (${dif} pts)`, 'vencida'];
+    const ritmo = !ts.length ? ['Sin tareas', 'muted'] : !ts.some((t) => t.inicio && t.fin) ? ['Faltan fechas en las tareas', 'muted'] : dif >= -5 ? ['Al día', 'ok'] : dif >= -15 ? [`Algo atrasado (${dif} pts)`, 'alerta'] : [`Atrasado (${dif} pts)`, 'vencida'];
     const equipo = datos.asistentes.map((a) => {
       const mias = ts.filter((t) => t.asignados.includes(a.id)); if (!mias.length) return null;
       const ab = mias.filter((t) => t.estado !== 'completada');
@@ -716,7 +719,7 @@
   function vistaPanel(v) {
     const hoy = hoyISO(), hace7 = sumar(hoy, -7);
     const abiertas = datos.tareas.filter((t) => t.estado !== 'completada');
-    const vencidas = abiertas.filter(estaVencida).sort((a, b) => a.fin.localeCompare(b.fin));
+    const vencidas = abiertas.filter(estaVencida).sort(porFin);
     const bloqueadas = abiertas.filter((t) => t.estado === 'bloqueada');
     const completadasSemana = datos.tareas.filter((t) => t.completadaEl && t.completadaEl >= hace7).length;
     const activas = datos.proyectos.filter((p) => p.estado === 'activa' || p.estado === 'planeacion');
@@ -769,7 +772,7 @@
       (!filtros.proyecto || !filtros.hito || (filtros.hito === '_ninguna' ? !t.hitoId : t.hitoId === filtros.hito)) &&
       (!filtros.proyecto || !filtros.categoria || t.categoriaId === filtros.categoria) &&
       (!q || (t.titulo + ' ' + t.descripcion + ' ' + Object.values(t.valores).join(' ')).toLowerCase().includes(q))
-    ).sort((a, b) => a.fin.localeCompare(b.fin));
+    ).sort(porFin);
   }
 
   function barraFiltros(extra = '') {
@@ -916,7 +919,7 @@
       <div class="g-linea" style="width:${ancho}px"><div class="g-escala superior">${sup}</div><div class="g-escala">${inf}</div></div></div>`;
 
     proys.forEach((p) => {
-      const ts = tareasDe(p.id).filter(filtraT).sort((a, b) => a.inicio.localeCompare(b.inicio) || a.fin.localeCompare(b.fin));
+      const ts = tareasDe(p.id).filter(filtraT).sort((a, b) => (a.inicio || '9999').localeCompare(b.inicio || '9999') || porFin(a, b));
       const r = rangoProyecto(p.id); const av = avanceProyecto(p.id);
       const barraP = r.ini && r.fin ? `<div class="g-barra resumen" style="left:${x(r.ini)}px;width:${(dias(r.ini, r.fin) + 1) * dw}px;background:${p.color}" title="${esc(p.nombre)}: ${fmt(r.ini)} → ${fmt(r.fin)} · ${av}%"><div class="relleno" style="width:${av}%"></div></div>` : '';
       filas += `<div class="g-fila grupo"><div class="g-etiqueta" data-editp="${p.id}"><span class="punto" style="background:${p.color}"></span><span class="nombre">${esc(p.nombre)}</span><span class="muted">${av}%</span></div>
@@ -928,7 +931,7 @@
         const cat = categoria(p, t.categoriaId);
         const h = hitoDe(p, t.hitoId); const tarde = h && h.fecha && t.fin > h.fecha && t.estado !== 'completada';
         const tip = `${t.titulo}\n${fmt(t.inicio)} → ${fmt(t.fin)} · ${t.avance}% · ${NOMBRE_ESTADO[t.estado]}${cat ? '\nCategoría: ' + cat.nombre : ''}${nombres ? '\nAsignada a: ' + nombres : ''}${deps ? '\nDepende de: ' + deps : ''}${tarde ? '\n⚠ Termina después de su hito' : ''}`;
-        const elemento = `<div class="g-barra ${estaVencida(t) ? 'vencida-g' : tarde ? 'tarde-g' : ''}" data-tarea="${t.id}" style="left:${x(t.inicio)}px;width:${Math.max(dw, (dias(t.inicio, t.fin) + 1) * dw)}px;background:${c}" title="${esc(tip)}"><div class="relleno" style="width:${t.avance}%"></div><span class="texto">${t.avance}%${nombres && dw * (dias(t.inicio, t.fin) + 1) > 90 ? ' · ' + esc(nombres) : ''}</span></div>`;
+        const elemento = !(t.inicio && t.fin) ? `<span class="g-sinfecha" data-tarea="${t.id}" style="left:${hoyX + dw + 6}px">Sin fechas · clic para asignarlas</span>` : `<div class="g-barra ${estaVencida(t) ? 'vencida-g' : tarde ? 'tarde-g' : ''}" data-tarea="${t.id}" style="left:${x(t.inicio)}px;width:${Math.max(dw, (dias(t.inicio, t.fin) + 1) * dw)}px;background:${c}" title="${esc(tip)}"><div class="relleno" style="width:${t.avance}%"></div><span class="texto">${t.avance}%${nombres && dw * (dias(t.inicio, t.fin) + 1) > 90 ? ' · ' + esc(nombres) : ''}</span></div>`;
         filas += `<div class="g-fila"><div class="g-etiqueta" data-tarea="${t.id}" title="${esc(tip)}"><span class="nombre" style="padding-left:${sangria}px">${esc(t.titulo)}</span>${avatares(t.asignados).includes('avatar') ? avatares(t.asignados) : ''}</div>
           <div class="g-linea" style="width:${ancho}px">${capaFondo}${elemento}</div></div>`;
       };
@@ -938,7 +941,7 @@
           if (!h && !tf.length) return;
           if (gantt.asistente && !tf.length) return;
           const e = h ? estadoHito(p, h) : null;
-          const ini = tf.map((t) => t.inicio).sort()[0] || (h && h.fecha);
+          const ini = tf.map((t) => t.inicio).filter(Boolean).sort()[0] || (h && h.fecha);
           const fin = [h && h.fecha, ...tf.map((t) => t.fin)].filter(Boolean).sort().pop();
           const col = (h && h.color) || '#9aa1ab';
           const avH = e ? e.avance : 0;
@@ -997,7 +1000,7 @@
     v.innerHTML = `<div class="barra"><h2 style="margin:0">Equipo</h2><span class="espacio"></span><button class="primario" id="nuevoA">+ Agregar integrante</button></div>
       <div class="grid">${datos.asistentes.map((a) => {
         const ts = datos.tareas.filter((t) => t.asignados.includes(a.id));
-        const abiertas = ts.filter((t) => t.estado !== 'completada').sort((x, y) => x.fin.localeCompare(y.fin));
+        const abiertas = ts.filter((t) => t.estado !== 'completada').sort(porFin);
         const ven = abiertas.filter(estaVencida).length;
         const proys = [...new Set(ts.map((t) => t.proyectoId))].map(proyecto).filter(Boolean);
         return `<div class="tarjeta">

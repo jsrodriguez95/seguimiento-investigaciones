@@ -2,330 +2,772 @@
   "version": 1,
   "asistentes": [
     {
-      "id": "a-ana",
-      "nombre": "Ana Gómez",
-      "rol": "Asistente de investigación",
+      "id": "a-jbodmer",
+      "nombre": "Juanita Bodmer",
+      "rol": "Equipo de investigación",
       "correo": "",
       "github": "",
       "color": "#7e22ce"
     },
     {
-      "id": "a-luis",
-      "nombre": "Luis Martínez",
-      "rol": "Asistente de investigación",
+      "id": "a-scollante",
+      "nombre": "Sofía Collante",
+      "rol": "Equipo de investigación",
       "correo": "",
       "github": "",
       "color": "#d9480f"
     },
     {
-      "id": "a-camila",
-      "nombre": "Camila Torres",
-      "rol": "Estudiante de maestría",
+      "id": "a-acruz",
+      "nombre": "Ana Cruz",
+      "rol": "Equipo de investigación",
       "correo": "",
       "github": "",
       "color": "#0f9d8a"
+    },
+    {
+      "id": "a-ealvarez",
+      "nombre": "Esteban Álvarez",
+      "rol": "Equipo de investigación",
+      "correo": "",
+      "github": "",
+      "color": "#1c7ed6"
+    },
+    {
+      "id": "a-cboada",
+      "nombre": "Carolina Boada Bayona",
+      "rol": "Equipo de investigación",
+      "correo": "",
+      "github": "",
+      "color": "#c2255c"
+    },
+    {
+      "id": "a-dromero",
+      "nombre": "Daniela Mariette Romero Parra",
+      "rol": "Equipo de investigación",
+      "correo": "",
+      "github": "",
+      "color": "#2f9e44"
+    },
+    {
+      "id": "a-lhernandez",
+      "nombre": "Laura Alejandra Hernández Carvajal",
+      "rol": "Equipo de investigación",
+      "correo": "",
+      "github": "",
+      "color": "#e8590c"
+    },
+    {
+      "id": "a-pescobar",
+      "nombre": "Paula Marcela Escobar Correa",
+      "rol": "Equipo de investigación",
+      "correo": "",
+      "github": "",
+      "color": "#5f3dc4"
     }
   ],
   "proyectos": [
     {
-      "id": "p-ejemplo1",
-      "nombre": "Proyecto de ejemplo A",
-      "descripcion": "Proyecto de muestra para ver cómo funciona el sitio. Puedes editarlo o eliminarlo.",
-      "lider": "Sebastián Rodríguez",
-      "inicio": "2026-12-01",
-      "fin": "2027-05-31",
+      "id": "p-jue",
+      "nombre": "Evaluación de impacto Jóvenes a la U/E",
+      "lider": "",
+      "inicio": "",
+      "fin": "",
       "estado": "activa",
       "color": "#2457d6",
-      "codigo": "",
+      "descripcion": "Evaluación de impacto del programa de becas para educación superior de la Agencia Atenea (Jóvenes a la U 2021-2023 y Jóvenes a la E desde 2024): acceso, calidad de los programas, graduación y mercado laboral formal.",
+      "hitos": [
+        {
+          "id": "h-jue-notas",
+          "nombre": "Notas de política entregadas",
+          "color": "#2457d6",
+          "fecha": ""
+        },
+        {
+          "id": "h-jue-act",
+          "nombre": "Actualización de la evaluación",
+          "color": "#7e22ce",
+          "fecha": ""
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Entidad",
+          "valor": "Agencia Atenea"
+        },
+        {
+          "etiqueta": "Metodología",
+          "valor": "Regresión discontinua difusa (2SLS), ancho de banda ±10 puntos"
+        },
+        {
+          "etiqueta": "Convocatorias evaluadas",
+          "valor": "JU4 a JE4"
+        },
+        {
+          "etiqueta": "Fuentes",
+          "valor": "Base maestra Atenea (corte 31 may 2026), SNIES, PILA, Saber 11"
+        }
+      ],
       "categorias": [
         {
-          "id": "c-doc",
+          "id": "c-jue-doc",
           "nombre": "Documento",
           "color": "#1c7ed6"
         },
         {
-          "id": "c-campo",
-          "nombre": "Trabajo de campo",
+          "id": "c-jue-datos",
+          "nombre": "Análisis de datos",
           "color": "#2f9e44"
         },
         {
-          "id": "c-adm",
-          "nombre": "Administrativo",
+          "id": "c-jue-gestion",
+          "nombre": "Gestión con Atenea",
           "color": "#e8590c"
         }
       ],
       "campos": [
         {
-          "id": "cf-prod",
-          "nombre": "Producto esperado",
+          "id": "cf-jue-prod",
+          "nombre": "Producto",
           "tipo": "lista",
           "opciones": [
-            "Artículo",
+            "Nota de política",
+            "Nota de política corta",
             "Informe",
-            "Base de datos",
-            "Ponencia",
-            "Ninguno"
+            "Documento técnico de soporte",
+            "Documento de diseño",
+            "Presentación",
+            "Base de datos"
           ],
           "enTabla": true
         },
         {
-          "id": "cf-horas",
-          "nombre": "Horas estimadas",
-          "tipo": "numero",
+          "id": "cf-jue-ver",
+          "nombre": "Versión",
+          "tipo": "texto",
           "opciones": [],
           "enTabla": true
         },
         {
-          "id": "cf-link",
+          "id": "cf-jue-link",
           "nombre": "Enlace al documento",
           "tipo": "enlace",
           "opciones": [],
           "enTabla": false
         }
+      ]
+    },
+    {
+      "id": "p-tc",
+      "nombre": "Evaluación de impacto Talento Capital (antes Todos a la U)",
+      "lider": "",
+      "inicio": "",
+      "fin": "",
+      "estado": "activa",
+      "color": "#0f9d8a",
+      "descripcion": "Evaluación de impacto del programa de cursos cortos de la Agencia Atenea sobre el acceso a educación superior y el mercado laboral formal.",
+      "hitos": [
+        {
+          "id": "h-tc-docs",
+          "nombre": "Informe y nota de política entregados",
+          "color": "#0f9d8a",
+          "fecha": ""
+        },
+        {
+          "id": "h-tc-rob",
+          "nombre": "Robustez de resultados laborales",
+          "color": "#d9480f",
+          "fecha": ""
+        }
       ],
       "ficha": [
         {
-          "etiqueta": "Financiador",
-          "valor": "Convocatoria interna 2026"
+          "etiqueta": "Entidad",
+          "valor": "Agencia Atenea"
         },
         {
-          "etiqueta": "Código",
-          "valor": "INV-2026-014"
+          "etiqueta": "Metodología",
+          "valor": "Emparejamiento (propensity score) para educación superior; diferencias en diferencias para mercado laboral"
         },
         {
-          "etiqueta": "Aval ético",
-          "valor": "En trámite"
+          "etiqueta": "Fuentes",
+          "valor": "Bases de inscritos y beneficiarios del programa, Saber 11, SNIES (2023-2 a 2024-2), PILA trimestral"
         }
       ],
-      "hitos": [
+      "categorias": [
         {
-          "id": "h-etica",
-          "nombre": "Instrumento con aval ético",
-          "color": "#2457d6",
-          "fecha": "2027-01-22"
+          "id": "c-tc-doc",
+          "nombre": "Documento",
+          "color": "#1c7ed6"
         },
         {
-          "id": "h-datos",
-          "nombre": "Datos recolectados",
-          "color": "#0f9d8a",
-          "fecha": "2027-03-26"
+          "id": "c-tc-datos",
+          "nombre": "Análisis de datos",
+          "color": "#2f9e44"
         },
         {
-          "id": "h-articulo",
-          "nombre": "Artículo enviado a revista",
-          "color": "#7e22ce",
-          "fecha": "2027-05-31"
+          "id": "c-tc-gestion",
+          "nombre": "Gestión con Atenea",
+          "color": "#e8590c"
+        }
+      ],
+      "campos": [
+        {
+          "id": "cf-tc-prod",
+          "nombre": "Producto",
+          "tipo": "lista",
+          "opciones": [
+            "Nota de política",
+            "Nota de política corta",
+            "Informe",
+            "Documento técnico de soporte",
+            "Documento de diseño",
+            "Presentación",
+            "Base de datos"
+          ],
+          "enTabla": true
+        },
+        {
+          "id": "cf-tc-ver",
+          "nombre": "Versión",
+          "tipo": "texto",
+          "opciones": [],
+          "enTabla": true
+        },
+        {
+          "id": "cf-tc-link",
+          "nombre": "Enlace al documento",
+          "tipo": "enlace",
+          "opciones": [],
+          "enTabla": false
         }
       ]
     },
     {
-      "id": "p-ejemplo2",
-      "nombre": "Proyecto de ejemplo B",
-      "descripcion": "Segundo proyecto de muestra.",
-      "lider": "Sebastián Rodríguez",
-      "inicio": "2027-01-11",
-      "fin": "2027-06-30",
-      "estado": "planeacion",
+      "id": "p-fest",
+      "nombre": "Evaluación de impacto FEST Atenea",
+      "lider": "",
+      "inicio": "",
+      "fin": "",
+      "estado": "activa",
       "color": "#c2255c",
-      "codigo": "",
-      "categorias": [],
-      "campos": [],
-      "ficha": [],
+      "descripcion": "Evaluación de impacto de los créditos educativos parcialmente condonables FEST Atenea (pago contingente al ingreso, con ICETEX) sobre el acceso y la calidad de la educación superior.",
       "hitos": [
         {
-          "id": "h-protocolo",
-          "nombre": "Protocolo aprobado",
+          "id": "h-fest-nota",
+          "nombre": "Nota de política entregada",
           "color": "#c2255c",
-          "fecha": "2027-02-26"
+          "fecha": ""
+        },
+        {
+          "id": "h-fest-act",
+          "nombre": "Actualización con nuevas cohortes",
+          "color": "#7e22ce",
+          "fecha": ""
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Entidad",
+          "valor": "Agencia Atenea"
+        },
+        {
+          "etiqueta": "Metodología",
+          "valor": "Regresión discontinua (anchos de banda ±5 a ±20)"
+        },
+        {
+          "etiqueta": "Convocatorias evaluadas",
+          "valor": "Fest1 y Fest2"
+        },
+        {
+          "etiqueta": "Fuentes",
+          "valor": "SNIES (hasta 2026-1), Saber 11, Sisbén"
+        }
+      ],
+      "categorias": [
+        {
+          "id": "c-fest-doc",
+          "nombre": "Documento",
+          "color": "#1c7ed6"
+        },
+        {
+          "id": "c-fest-datos",
+          "nombre": "Análisis de datos",
+          "color": "#2f9e44"
+        },
+        {
+          "id": "c-fest-gestion",
+          "nombre": "Gestión con Atenea",
+          "color": "#e8590c"
+        }
+      ],
+      "campos": [
+        {
+          "id": "cf-fest-prod",
+          "nombre": "Producto",
+          "tipo": "lista",
+          "opciones": [
+            "Nota de política",
+            "Nota de política corta",
+            "Informe",
+            "Documento técnico de soporte",
+            "Documento de diseño",
+            "Presentación",
+            "Base de datos"
+          ],
+          "enTabla": true
+        },
+        {
+          "id": "cf-fest-ver",
+          "nombre": "Versión",
+          "tipo": "texto",
+          "opciones": [],
+          "enTabla": true
+        },
+        {
+          "id": "cf-fest-link",
+          "nombre": "Enlace al documento",
+          "tipo": "enlace",
+          "opciones": [],
+          "enTabla": false
+        }
+      ]
+    },
+    {
+      "id": "p-te",
+      "nombre": "Talentos Excepcionales: nueva línea de Jóvenes a la E",
+      "lider": "",
+      "inicio": "",
+      "fin": "",
+      "estado": "activa",
+      "color": "#e8590c",
+      "descripcion": "Diseño de una línea diferenciada dentro de Jóvenes a la E para jóvenes con capacidades y talentos excepcionales: contexto, diagnóstico y estrategia.",
+      "hitos": [
+        {
+          "id": "h-te-doc",
+          "nombre": "Documento de diseño entregado",
+          "color": "#e8590c",
+          "fecha": ""
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Entidad",
+          "valor": "Agencia Atenea"
+        },
+        {
+          "etiqueta": "Año",
+          "valor": "2025"
+        }
+      ],
+      "categorias": [
+        {
+          "id": "c-te-doc",
+          "nombre": "Documento",
+          "color": "#1c7ed6"
+        },
+        {
+          "id": "c-te-datos",
+          "nombre": "Análisis de datos",
+          "color": "#2f9e44"
+        },
+        {
+          "id": "c-te-gestion",
+          "nombre": "Gestión con Atenea",
+          "color": "#e8590c"
+        }
+      ],
+      "campos": [
+        {
+          "id": "cf-te-prod",
+          "nombre": "Producto",
+          "tipo": "lista",
+          "opciones": [
+            "Nota de política",
+            "Nota de política corta",
+            "Informe",
+            "Documento técnico de soporte",
+            "Documento de diseño",
+            "Presentación",
+            "Base de datos"
+          ],
+          "enTabla": true
+        },
+        {
+          "id": "cf-te-ver",
+          "nombre": "Versión",
+          "tipo": "texto",
+          "opciones": [],
+          "enTabla": true
+        },
+        {
+          "id": "cf-te-link",
+          "nombre": "Enlace al documento",
+          "tipo": "enlace",
+          "opciones": [],
+          "enTabla": false
+        }
+      ]
+    },
+    {
+      "id": "p-mov",
+      "nombre": "DTS de Movilidad educativa y formativa",
+      "lider": "",
+      "inicio": "",
+      "fin": "",
+      "estado": "activa",
+      "color": "#5f3dc4",
+      "descripcion": "Documento técnico de soporte con diagnóstico y estrategia para reconocer aprendizajes y articular trayectorias entre vías de cualificación en Bogotá.",
+      "hitos": [
+        {
+          "id": "h-mov-dts",
+          "nombre": "DTS entregado",
+          "color": "#5f3dc4",
+          "fecha": ""
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Entidad",
+          "valor": "Agencia Atenea"
+        },
+        {
+          "etiqueta": "Convenio",
+          "valor": "ATENEA-500-2025 con la Universidad de los Andes"
+        },
+        {
+          "etiqueta": "Acciones relacionadas",
+          "valor": "Piloto con Uniandes, La Universidad en Tu Colegio (UTC), Academia Atenea"
+        }
+      ],
+      "categorias": [
+        {
+          "id": "c-mov-doc",
+          "nombre": "Documento",
+          "color": "#1c7ed6"
+        },
+        {
+          "id": "c-mov-datos",
+          "nombre": "Análisis de datos",
+          "color": "#2f9e44"
+        },
+        {
+          "id": "c-mov-gestion",
+          "nombre": "Gestión con Atenea",
+          "color": "#e8590c"
+        }
+      ],
+      "campos": [
+        {
+          "id": "cf-mov-prod",
+          "nombre": "Producto",
+          "tipo": "lista",
+          "opciones": [
+            "Nota de política",
+            "Nota de política corta",
+            "Informe",
+            "Documento técnico de soporte",
+            "Documento de diseño",
+            "Presentación",
+            "Base de datos"
+          ],
+          "enTabla": true
+        },
+        {
+          "id": "cf-mov-ver",
+          "nombre": "Versión",
+          "tipo": "texto",
+          "opciones": [],
+          "enTabla": true
+        },
+        {
+          "id": "cf-mov-link",
+          "nombre": "Enlace al documento",
+          "tipo": "enlace",
+          "opciones": [],
+          "enTabla": false
         }
       ]
     }
   ],
   "tareas": [
     {
-      "id": "t-8",
-      "proyectoId": "p-ejemplo1",
-      "titulo": "Definir pregunta de investigación",
+      "id": "t-jue-1",
+      "proyectoId": "p-jue",
+      "titulo": "Nota de política (versión completa)",
       "descripcion": "",
       "asignados": [
-        "a-ana",
-        "a-luis"
+        "a-jbodmer",
+        "a-scollante",
+        "a-acruz"
       ],
-      "inicio": "2026-12-01",
-      "fin": "2026-12-11",
+      "inicio": "",
+      "fin": "",
       "avance": 100,
       "estado": "completada",
-      "completadaEl": "2026-12-12",
       "prioridad": "media",
       "dependencias": [],
       "comentarios": [],
       "valores": {
-        "cf-horas": 12
+        "cf-jue-prod": "Nota de política",
+        "cf-jue-ver": "vf ajustada AC2"
       },
-      "hitoId": "h-etica",
-      "categoriaId": "c-doc"
+      "hitoId": "h-jue-notas",
+      "categoriaId": "c-jue-doc"
     },
     {
-      "id": "t-1",
-      "proyectoId": "p-ejemplo1",
-      "titulo": "Revisión de literatura",
-      "descripcion": "Búsqueda sistemática y matriz de antecedentes.",
-      "asignados": [
-        "a-ana"
-      ],
-      "inicio": "2026-12-01",
-      "fin": "2026-12-12",
-      "avance": 70,
-      "estado": "en_progreso",
-      "prioridad": "alta",
-      "dependencias": [],
-      "comentarios": [
-        {
-          "autor": "Ana Gómez",
-          "fecha": "2026-12-14",
-          "texto": "Llevo 38 artículos revisados; falta la base de Scopus."
-        }
-      ],
-      "categoriaId": "c-doc",
-      "valores": {
-        "cf-prod": "Informe",
-        "cf-horas": 40
-      },
-      "hitoId": "h-etica"
-    },
-    {
-      "id": "t-2",
-      "proyectoId": "p-ejemplo1",
-      "titulo": "Diseño del instrumento",
+      "id": "t-jue-2",
+      "proyectoId": "p-jue",
+      "titulo": "Nota de política corta",
       "descripcion": "",
       "asignados": [
-        "a-luis"
+        "a-jbodmer",
+        "a-scollante",
+        "a-acruz"
       ],
-      "inicio": "2026-12-10",
-      "fin": "2027-01-08",
-      "avance": 30,
-      "estado": "en_progreso",
+      "inicio": "",
+      "fin": "",
+      "avance": 100,
+      "estado": "completada",
       "prioridad": "media",
-      "dependencias": [
-        "t-1"
-      ],
-      "comentarios": [
-        {
-          "autor": "Luis Martínez",
-          "fecha": "2026-12-15",
-          "texto": "Primer borrador del cuestionario listo para revisión."
-        }
-      ],
-      "categoriaId": "c-doc",
+      "dependencias": [],
+      "comentarios": [],
       "valores": {
-        "cf-horas": 30
+        "cf-jue-prod": "Nota de política corta",
+        "cf-jue-ver": "v4"
       },
-      "hitoId": "h-etica"
+      "hitoId": "h-jue-notas",
+      "categoriaId": "c-jue-doc"
     },
     {
-      "id": "t-3",
-      "proyectoId": "p-ejemplo1",
-      "titulo": "Radicar protocolo en comité de ética",
+      "id": "t-jue-3",
+      "proyectoId": "p-jue",
+      "titulo": "Incluir la permanencia en la próxima evaluación",
+      "descripcion": "Recomendación de la nota corta: la permanencia es un objetivo central del programa y esta evaluación no la midió.",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-jue-act",
+      "categoriaId": "c-jue-datos"
+    },
+    {
+      "id": "t-jue-4",
+      "proyectoId": "p-jue",
+      "titulo": "Repetir análisis de graduación, empleo y salario cuando las cohortes universitarias se gradúen",
       "descripcion": "",
       "asignados": [],
-      "inicio": "2027-01-11",
-      "fin": "2027-01-22",
-      "avance": 0,
-      "estado": "pendiente",
-      "prioridad": "alta",
-      "dependencias": [
-        "t-2"
-      ],
-      "comentarios": [],
-      "categoriaId": "c-adm",
-      "valores": {},
-      "hitoId": "h-etica"
-    },
-    {
-      "id": "t-4",
-      "proyectoId": "p-ejemplo1",
-      "titulo": "Trabajo de campo",
-      "descripcion": "",
-      "asignados": [
-        "a-luis",
-        "a-camila"
-      ],
-      "inicio": "2027-01-25",
-      "fin": "2027-03-26",
-      "avance": 0,
-      "estado": "pendiente",
-      "prioridad": "media",
-      "dependencias": [
-        "t-3"
-      ],
-      "comentarios": [],
-      "categoriaId": "c-campo",
-      "valores": {
-        "cf-prod": "Base de datos",
-        "cf-horas": 120
-      },
-      "hitoId": "h-datos"
-    },
-    {
-      "id": "t-5",
-      "proyectoId": "p-ejemplo1",
-      "titulo": "Análisis de datos",
-      "descripcion": "",
-      "asignados": [
-        "a-camila"
-      ],
-      "inicio": "2027-03-29",
-      "fin": "2027-05-07",
-      "avance": 0,
-      "estado": "pendiente",
-      "prioridad": "media",
-      "dependencias": [
-        "t-4"
-      ],
-      "comentarios": [],
-      "categoriaId": "c-doc",
-      "valores": {
-        "cf-prod": "Artículo",
-        "cf-horas": 80
-      },
-      "hitoId": "h-articulo"
-    },
-    {
-      "id": "t-6",
-      "proyectoId": "p-ejemplo2",
-      "titulo": "Formular pregunta y objetivos",
-      "descripcion": "",
-      "asignados": [
-        "a-ana"
-      ],
-      "inicio": "2027-01-11",
-      "fin": "2027-01-29",
+      "inicio": "",
+      "fin": "",
       "avance": 0,
       "estado": "pendiente",
       "prioridad": "media",
       "dependencias": [],
       "comentarios": [],
-      "hitoId": "h-protocolo"
+      "valores": {},
+      "hitoId": "h-jue-act",
+      "categoriaId": "c-jue-datos"
     },
     {
-      "id": "t-7",
-      "proyectoId": "p-ejemplo2",
-      "titulo": "Protocolo",
-      "descripcion": "",
-      "asignados": [
-        "a-ana",
-        "a-camila"
-      ],
-      "inicio": "2027-02-01",
-      "fin": "2027-02-26",
+      "id": "t-jue-5",
+      "proyectoId": "p-jue",
+      "titulo": "Pedir a Atenea conservar el puntaje de asignación de cada convocatoria",
+      "descripcion": "Sin ese puntaje no fue posible evaluar JU1 a JU3.",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
       "avance": 0,
       "estado": "pendiente",
       "prioridad": "media",
-      "dependencias": [
-        "t-6"
-      ],
+      "dependencias": [],
       "comentarios": [],
-      "hitoId": "h-protocolo"
+      "valores": {},
+      "hitoId": "h-jue-act",
+      "categoriaId": "c-jue-gestion"
+    },
+    {
+      "id": "t-tc-1",
+      "proyectoId": "p-tc",
+      "titulo": "Informe de evaluación de impacto",
+      "descripcion": "",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 100,
+      "estado": "completada",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {
+        "cf-tc-prod": "Informe"
+      },
+      "hitoId": "h-tc-docs",
+      "categoriaId": "c-tc-doc"
+    },
+    {
+      "id": "t-tc-2",
+      "proyectoId": "p-tc",
+      "titulo": "Nota de política",
+      "descripcion": "",
+      "asignados": [
+        "a-ealvarez",
+        "a-jbodmer",
+        "a-scollante",
+        "a-acruz"
+      ],
+      "inicio": "",
+      "fin": "",
+      "avance": 100,
+      "estado": "completada",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {
+        "cf-tc-prod": "Nota de política",
+        "cf-tc-ver": "V4 ajustada"
+      },
+      "hitoId": "h-tc-docs",
+      "categoriaId": "c-tc-doc"
+    },
+    {
+      "id": "t-tc-3",
+      "proyectoId": "p-tc",
+      "titulo": "Revisar el supuesto de tendencias paralelas en empleo formal",
+      "descripcion": "La nota señala que antes del programa los beneficiarios tenían menor probabilidad de empleo formal, por lo que el supuesto no se cumple para esa variable.",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-tc-rob",
+      "categoriaId": "c-tc-datos"
+    },
+    {
+      "id": "t-tc-4",
+      "proyectoId": "p-tc",
+      "titulo": "Ampliar el cruce con Saber 11 (hoy solo 34% de los inscritos)",
+      "descripcion": "",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-tc-rob",
+      "categoriaId": "c-tc-datos"
+    },
+    {
+      "id": "t-fest-1",
+      "proyectoId": "p-fest",
+      "titulo": "Nota de política",
+      "descripcion": "",
+      "asignados": [
+        "a-jbodmer",
+        "a-scollante",
+        "a-acruz"
+      ],
+      "inicio": "",
+      "fin": "",
+      "avance": 100,
+      "estado": "completada",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {
+        "cf-fest-prod": "Nota de política",
+        "cf-fest-ver": "vf"
+      },
+      "hitoId": "h-fest-nota",
+      "categoriaId": "c-fest-doc"
+    },
+    {
+      "id": "t-fest-2",
+      "proyectoId": "p-fest",
+      "titulo": "Actualizar con más semestres de SNIES",
+      "descripcion": "El seguimiento llega a 2026-1: dos semestres para Fest1 y uno para Fest2.",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-fest-act",
+      "categoriaId": "c-fest-datos"
+    },
+    {
+      "id": "t-fest-3",
+      "proyectoId": "p-fest",
+      "titulo": "Agregar análisis de mercado laboral formal cuando las cohortes se gradúen",
+      "descripcion": "",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-fest-act",
+      "categoriaId": "c-fest-datos"
+    },
+    {
+      "id": "t-te-1",
+      "proyectoId": "p-te",
+      "titulo": "Documento Talentos excepcionales",
+      "descripcion": "",
+      "asignados": [
+        "a-cboada",
+        "a-dromero",
+        "a-lhernandez",
+        "a-pescobar"
+      ],
+      "inicio": "",
+      "fin": "",
+      "avance": 100,
+      "estado": "completada",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {
+        "cf-te-prod": "Documento de diseño"
+      },
+      "hitoId": "h-te-doc",
+      "categoriaId": "c-te-doc"
+    },
+    {
+      "id": "t-mov-1",
+      "proyectoId": "p-mov",
+      "titulo": "Documento técnico de soporte (DTS)",
+      "descripcion": "",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "en_revision",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {
+        "cf-mov-prod": "Documento técnico de soporte"
+      },
+      "hitoId": "h-mov-dts",
+      "categoriaId": "c-mov-doc"
     }
   ]
 }
