@@ -132,6 +132,7 @@
             "Nota de política",
             "Nota de política corta",
             "Informe",
+            "Diagnóstico",
             "Documento técnico de soporte",
             "Documento de diseño",
             "Presentación",
@@ -226,6 +227,7 @@
             "Nota de política",
             "Nota de política corta",
             "Informe",
+            "Diagnóstico",
             "Documento técnico de soporte",
             "Documento de diseño",
             "Presentación",
@@ -306,6 +308,7 @@
             "Nota de política",
             "Nota de política corta",
             "Informe",
+            "Diagnóstico",
             "Documento técnico de soporte",
             "Documento de diseño",
             "Presentación",
@@ -396,6 +399,7 @@
             "Nota de política",
             "Nota de política corta",
             "Informe",
+            "Diagnóstico",
             "Documento técnico de soporte",
             "Documento de diseño",
             "Presentación",
@@ -486,6 +490,7 @@
             "Nota de política",
             "Nota de política corta",
             "Informe",
+            "Diagnóstico",
             "Documento técnico de soporte",
             "Documento de diseño",
             "Presentación",
@@ -562,6 +567,7 @@
             "Nota de política",
             "Nota de política corta",
             "Informe",
+            "Diagnóstico",
             "Documento técnico de soporte",
             "Documento de diseño",
             "Presentación",
@@ -642,6 +648,7 @@
             "Nota de política",
             "Nota de política corta",
             "Informe",
+            "Diagnóstico",
             "Documento técnico de soporte",
             "Documento de diseño",
             "Presentación",
@@ -658,6 +665,652 @@
         },
         {
           "id": "cf-mov-link",
+          "nombre": "Enlace al documento",
+          "tipo": "enlace",
+          "opciones": [],
+          "enTabla": false
+        }
+      ]
+    },
+    {
+      "id": "p-festv6",
+      "nombre": "Nota de política FEST Atenea: diseño e implementación",
+      "lider": "",
+      "inicio": "",
+      "fin": "",
+      "estado": "activa",
+      "color": "#a61e4d",
+      "descripcion": "Nota de política sobre el diseño de FEST Atenea (crédito de largo plazo parcialmente condonable, pago contingente al ingreso y selección de programas por calidad y retorno), la demanda en sus dos primeras convocatorias y los dilemas de su implementación.",
+      "hitos": [
+        {
+          "id": "h-festv6-doc",
+          "nombre": "Documento entregado",
+          "color": "#a61e4d",
+          "fecha": ""
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Entidad",
+          "valor": "Agencia Atenea"
+        },
+        {
+          "etiqueta": "Documento",
+          "valor": "nota-de-politica-fest-atenea v6 (PDF)"
+        }
+      ],
+      "categorias": [
+        {
+          "id": "c-festv6-doc",
+          "nombre": "Documento",
+          "color": "#1c7ed6"
+        },
+        {
+          "id": "c-festv6-datos",
+          "nombre": "Análisis de datos",
+          "color": "#2f9e44"
+        },
+        {
+          "id": "c-festv6-gestion",
+          "nombre": "Gestión con Atenea",
+          "color": "#e8590c"
+        }
+      ],
+      "campos": [
+        {
+          "id": "cf-festv6-prod",
+          "nombre": "Producto",
+          "tipo": "lista",
+          "opciones": [
+            "Nota de política",
+            "Nota de política corta",
+            "Informe",
+            "Diagnóstico",
+            "Documento técnico de soporte",
+            "Documento de diseño",
+            "Presentación",
+            "Base de datos"
+          ],
+          "enTabla": true
+        },
+        {
+          "id": "cf-festv6-ver",
+          "nombre": "Versión",
+          "tipo": "texto",
+          "opciones": [],
+          "enTabla": true
+        },
+        {
+          "id": "cf-festv6-link",
+          "nombre": "Enlace al documento",
+          "tipo": "enlace",
+          "opciones": [],
+          "enTabla": false
+        }
+      ]
+    },
+    {
+      "id": "p-tir",
+      "nombre": "Análisis de la rentabilidad social de la inversión en educación (TIR social)",
+      "lider": "",
+      "inicio": "",
+      "fin": "",
+      "estado": "activa",
+      "color": "#087f5b",
+      "descripcion": "Nota que explica la tasa interna de retorno social de la educación, sus limitaciones de estimación y su uso como insumo para decisiones de política educativa.",
+      "hitos": [
+        {
+          "id": "h-tir-doc",
+          "nombre": "Documento entregado",
+          "color": "#087f5b",
+          "fecha": ""
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Entidad",
+          "valor": "Agencia Atenea"
+        },
+        {
+          "etiqueta": "Año",
+          "valor": "2025"
+        },
+        {
+          "etiqueta": "Documento",
+          "valor": "nota-tir-social (PDF, 2025)"
+        }
+      ],
+      "categorias": [
+        {
+          "id": "c-tir-doc",
+          "nombre": "Documento",
+          "color": "#1c7ed6"
+        },
+        {
+          "id": "c-tir-datos",
+          "nombre": "Análisis de datos",
+          "color": "#2f9e44"
+        },
+        {
+          "id": "c-tir-gestion",
+          "nombre": "Gestión con Atenea",
+          "color": "#e8590c"
+        }
+      ],
+      "campos": [
+        {
+          "id": "cf-tir-prod",
+          "nombre": "Producto",
+          "tipo": "lista",
+          "opciones": [
+            "Nota de política",
+            "Nota de política corta",
+            "Informe",
+            "Diagnóstico",
+            "Documento técnico de soporte",
+            "Documento de diseño",
+            "Presentación",
+            "Base de datos"
+          ],
+          "enTabla": true
+        },
+        {
+          "id": "cf-tir-ver",
+          "nombre": "Versión",
+          "tipo": "texto",
+          "opciones": [],
+          "enTabla": true
+        },
+        {
+          "id": "cf-tir-link",
+          "nombre": "Enlace al documento",
+          "tipo": "enlace",
+          "opciones": [],
+          "enTabla": false
+        }
+      ]
+    },
+    {
+      "id": "p-auto",
+      "nombre": "Transformación del trabajo y nuevas habilidades (nota de automatización)",
+      "lider": "",
+      "inicio": "",
+      "fin": "",
+      "estado": "activa",
+      "color": "#364fc7",
+      "descripcion": "Nota sobre cómo la tecnología y la inteligencia artificial transforman tareas, ocupaciones y habilidades, con riesgos, oportunidades y una agenda para Bogotá.",
+      "hitos": [
+        {
+          "id": "h-auto-doc",
+          "nombre": "Documento entregado",
+          "color": "#364fc7",
+          "fecha": ""
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Entidad",
+          "valor": "Agencia Atenea"
+        },
+        {
+          "etiqueta": "Documento",
+          "valor": "Transformación del trabajo y nuevas habilidades - Nota Automatización"
+        }
+      ],
+      "categorias": [
+        {
+          "id": "c-auto-doc",
+          "nombre": "Documento",
+          "color": "#1c7ed6"
+        },
+        {
+          "id": "c-auto-datos",
+          "nombre": "Análisis de datos",
+          "color": "#2f9e44"
+        },
+        {
+          "id": "c-auto-gestion",
+          "nombre": "Gestión con Atenea",
+          "color": "#e8590c"
+        }
+      ],
+      "campos": [
+        {
+          "id": "cf-auto-prod",
+          "nombre": "Producto",
+          "tipo": "lista",
+          "opciones": [
+            "Nota de política",
+            "Nota de política corta",
+            "Informe",
+            "Diagnóstico",
+            "Documento técnico de soporte",
+            "Documento de diseño",
+            "Presentación",
+            "Base de datos"
+          ],
+          "enTabla": true
+        },
+        {
+          "id": "cf-auto-ver",
+          "nombre": "Versión",
+          "tipo": "texto",
+          "opciones": [],
+          "enTabla": true
+        },
+        {
+          "id": "cf-auto-link",
+          "nombre": "Enlace al documento",
+          "tipo": "enlace",
+          "opciones": [],
+          "enTabla": false
+        }
+      ]
+    },
+    {
+      "id": "p-tyt",
+      "nombre": "Análisis de resultados Jóvenes a la E TyT",
+      "lider": "",
+      "inicio": "",
+      "fin": "",
+      "estado": "activa",
+      "color": "#1971c2",
+      "descripcion": "Análisis de resultados de Jóvenes a la E en programas técnicos y tecnológicos.",
+      "hitos": [
+        {
+          "id": "h-tyt-doc",
+          "nombre": "Documento entregado",
+          "color": "#1971c2",
+          "fecha": ""
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Entidad",
+          "valor": "Agencia Atenea"
+        },
+        {
+          "etiqueta": "Documento",
+          "valor": "Análisis de resultados Jóvenes a la E TyT"
+        }
+      ],
+      "categorias": [
+        {
+          "id": "c-tyt-doc",
+          "nombre": "Documento",
+          "color": "#1c7ed6"
+        },
+        {
+          "id": "c-tyt-datos",
+          "nombre": "Análisis de datos",
+          "color": "#2f9e44"
+        },
+        {
+          "id": "c-tyt-gestion",
+          "nombre": "Gestión con Atenea",
+          "color": "#e8590c"
+        }
+      ],
+      "campos": [
+        {
+          "id": "cf-tyt-prod",
+          "nombre": "Producto",
+          "tipo": "lista",
+          "opciones": [
+            "Nota de política",
+            "Nota de política corta",
+            "Informe",
+            "Diagnóstico",
+            "Documento técnico de soporte",
+            "Documento de diseño",
+            "Presentación",
+            "Base de datos"
+          ],
+          "enTabla": true
+        },
+        {
+          "id": "cf-tyt-ver",
+          "nombre": "Versión",
+          "tipo": "texto",
+          "opciones": [],
+          "enTabla": true
+        },
+        {
+          "id": "cf-tyt-link",
+          "nombre": "Enlace al documento",
+          "tipo": "enlace",
+          "opciones": [],
+          "enTabla": false
+        }
+      ]
+    },
+    {
+      "id": "p-dif",
+      "nombre": "Diagnóstico de acceso y permanencia en educación posmedia de poblaciones diferenciales",
+      "lider": "",
+      "inicio": "",
+      "fin": "",
+      "estado": "activa",
+      "color": "#9c36b5",
+      "descripcion": "Diagnóstico de la estrategia de acceso y permanencia a la educación posmedia con enfoque diferencial (pueblos indígenas y otras poblaciones).",
+      "hitos": [
+        {
+          "id": "h-dif-doc",
+          "nombre": "Documento entregado",
+          "color": "#9c36b5",
+          "fecha": ""
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Entidad",
+          "valor": "Agencia Atenea"
+        },
+        {
+          "etiqueta": "Documento",
+          "valor": "Diagnóstico de la Estrategia de Acceso y Permanencia a la Educación Posmedia de Poblaciones diferenciales"
+        }
+      ],
+      "categorias": [
+        {
+          "id": "c-dif-doc",
+          "nombre": "Documento",
+          "color": "#1c7ed6"
+        },
+        {
+          "id": "c-dif-datos",
+          "nombre": "Análisis de datos",
+          "color": "#2f9e44"
+        },
+        {
+          "id": "c-dif-gestion",
+          "nombre": "Gestión con Atenea",
+          "color": "#e8590c"
+        }
+      ],
+      "campos": [
+        {
+          "id": "cf-dif-prod",
+          "nombre": "Producto",
+          "tipo": "lista",
+          "opciones": [
+            "Nota de política",
+            "Nota de política corta",
+            "Informe",
+            "Diagnóstico",
+            "Documento técnico de soporte",
+            "Documento de diseño",
+            "Presentación",
+            "Base de datos"
+          ],
+          "enTabla": true
+        },
+        {
+          "id": "cf-dif-ver",
+          "nombre": "Versión",
+          "tipo": "texto",
+          "opciones": [],
+          "enTabla": true
+        },
+        {
+          "id": "cf-dif-link",
+          "nombre": "Enlace al documento",
+          "tipo": "enlace",
+          "opciones": [],
+          "enTabla": false
+        }
+      ]
+    },
+    {
+      "id": "p-utc",
+      "nombre": "DTS La U en Tu Colegio (UTC)",
+      "lider": "",
+      "inicio": "",
+      "fin": "",
+      "estado": "activa",
+      "color": "#e67700",
+      "descripcion": "Documento técnico de soporte de la estrategia La U en Tu Colegio, que ofrece formación técnica profesional en grados 10 y 11 de colegios distritales, en articulación con la SED.",
+      "hitos": [
+        {
+          "id": "h-utc-doc",
+          "nombre": "Documento entregado",
+          "color": "#e67700",
+          "fecha": ""
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Entidad",
+          "valor": "Agencia Atenea"
+        },
+        {
+          "etiqueta": "Aliado",
+          "valor": "Secretaría de Educación del Distrito"
+        },
+        {
+          "etiqueta": "Documento",
+          "valor": "DTS UTC"
+        }
+      ],
+      "categorias": [
+        {
+          "id": "c-utc-doc",
+          "nombre": "Documento",
+          "color": "#1c7ed6"
+        },
+        {
+          "id": "c-utc-datos",
+          "nombre": "Análisis de datos",
+          "color": "#2f9e44"
+        },
+        {
+          "id": "c-utc-gestion",
+          "nombre": "Gestión con Atenea",
+          "color": "#e8590c"
+        }
+      ],
+      "campos": [
+        {
+          "id": "cf-utc-prod",
+          "nombre": "Producto",
+          "tipo": "lista",
+          "opciones": [
+            "Nota de política",
+            "Nota de política corta",
+            "Informe",
+            "Diagnóstico",
+            "Documento técnico de soporte",
+            "Documento de diseño",
+            "Presentación",
+            "Base de datos"
+          ],
+          "enTabla": true
+        },
+        {
+          "id": "cf-utc-ver",
+          "nombre": "Versión",
+          "tipo": "texto",
+          "opciones": [],
+          "enTabla": true
+        },
+        {
+          "id": "cf-utc-link",
+          "nombre": "Enlace al documento",
+          "tipo": "enlace",
+          "opciones": [],
+          "enTabla": false
+        }
+      ]
+    },
+    {
+      "id": "p-bogreg",
+      "nombre": "Bogotá-Región y educación superior: referencia territorial para Atenea",
+      "lider": "",
+      "inicio": "",
+      "fin": "",
+      "estado": "activa",
+      "color": "#5c940d",
+      "descripcion": "Nota de política que construye una referencia territorial de Bogotá y los municipios de Cundinamarca para los programas de Atenea, según trayectorias educativas y localización de la oferta.",
+      "hitos": [
+        {
+          "id": "h-bogreg-doc",
+          "nombre": "Documento entregado",
+          "color": "#5c940d",
+          "fecha": ""
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Entidad",
+          "valor": "Agencia Atenea"
+        },
+        {
+          "etiqueta": "Documento",
+          "valor": "Estructura nueva - Bogotá Región"
+        }
+      ],
+      "categorias": [
+        {
+          "id": "c-bogreg-doc",
+          "nombre": "Documento",
+          "color": "#1c7ed6"
+        },
+        {
+          "id": "c-bogreg-datos",
+          "nombre": "Análisis de datos",
+          "color": "#2f9e44"
+        },
+        {
+          "id": "c-bogreg-gestion",
+          "nombre": "Gestión con Atenea",
+          "color": "#e8590c"
+        }
+      ],
+      "campos": [
+        {
+          "id": "cf-bogreg-prod",
+          "nombre": "Producto",
+          "tipo": "lista",
+          "opciones": [
+            "Nota de política",
+            "Nota de política corta",
+            "Informe",
+            "Diagnóstico",
+            "Documento técnico de soporte",
+            "Documento de diseño",
+            "Presentación",
+            "Base de datos"
+          ],
+          "enTabla": true
+        },
+        {
+          "id": "cf-bogreg-ver",
+          "nombre": "Versión",
+          "tipo": "texto",
+          "opciones": [],
+          "enTabla": true
+        },
+        {
+          "id": "cf-bogreg-link",
+          "nombre": "Enlace al documento",
+          "tipo": "enlace",
+          "opciones": [],
+          "enTabla": false
+        }
+      ]
+    },
+    {
+      "id": "p-evje",
+      "nombre": "Evaluación integral Jóvenes a la E",
+      "lider": "",
+      "inicio": "",
+      "fin": "",
+      "estado": "activa",
+      "color": "#d6336c",
+      "descripcion": "Documento \"Jóvenes a la E: evolución y resultados de la apuesta de Bogotá por la educación posmedia\". Tiene una revisión que pide pasar de un enfoque descriptivo a uno analítico antes de los ajustes de estilo.",
+      "hitos": [
+        {
+          "id": "h-evje-crit",
+          "nombre": "Ajustes críticos",
+          "color": "#d1343a",
+          "fecha": ""
+        },
+        {
+          "id": "h-evje-alta",
+          "nombre": "Ajustes de prioridad alta",
+          "color": "#e8590c",
+          "fecha": ""
+        },
+        {
+          "id": "h-evje-cap",
+          "nombre": "Ajustes por capítulo",
+          "color": "#7e22ce",
+          "fecha": ""
+        },
+        {
+          "id": "h-evje-doc",
+          "nombre": "Documento ajustado entregado",
+          "color": "#d6336c",
+          "fecha": ""
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Entidad",
+          "valor": "Agencia Atenea"
+        },
+        {
+          "etiqueta": "Título",
+          "valor": "Jóvenes a la E: evolución y resultados de la apuesta de Bogotá por la educación posmedia"
+        },
+        {
+          "etiqueta": "Documento",
+          "valor": "Evaluación Integral JE"
+        }
+      ],
+      "categorias": [
+        {
+          "id": "c-evje-doc",
+          "nombre": "Documento",
+          "color": "#1c7ed6"
+        },
+        {
+          "id": "c-evje-datos",
+          "nombre": "Análisis de datos",
+          "color": "#2f9e44"
+        },
+        {
+          "id": "c-evje-gestion",
+          "nombre": "Gestión con Atenea",
+          "color": "#e8590c"
+        }
+      ],
+      "campos": [
+        {
+          "id": "cf-evje-prod",
+          "nombre": "Producto",
+          "tipo": "lista",
+          "opciones": [
+            "Nota de política",
+            "Nota de política corta",
+            "Informe",
+            "Diagnóstico",
+            "Documento técnico de soporte",
+            "Documento de diseño",
+            "Presentación",
+            "Base de datos"
+          ],
+          "enTabla": true
+        },
+        {
+          "id": "cf-evje-ver",
+          "nombre": "Versión",
+          "tipo": "texto",
+          "opciones": [],
+          "enTabla": true
+        },
+        {
+          "id": "cf-evje-link",
           "nombre": "Enlace al documento",
           "tipo": "enlace",
           "opciones": [],
@@ -944,6 +1597,431 @@
       },
       "hitoId": "h-mov-dts",
       "categoriaId": "c-mov-doc"
+    },
+    {
+      "id": "t-festv6-doc",
+      "proyectoId": "p-festv6",
+      "titulo": "Nota de política FEST Atenea: diseño e implementación",
+      "descripcion": "",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 100,
+      "estado": "completada",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {
+        "cf-festv6-prod": "Nota de política",
+        "cf-festv6-ver": "v6"
+      },
+      "hitoId": "h-festv6-doc",
+      "categoriaId": "c-festv6-doc"
+    },
+    {
+      "id": "t-tir-doc",
+      "proyectoId": "p-tir",
+      "titulo": "Documento",
+      "descripcion": "",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 100,
+      "estado": "completada",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {
+        "cf-tir-prod": "Nota de política"
+      },
+      "hitoId": "h-tir-doc",
+      "categoriaId": "c-tir-doc"
+    },
+    {
+      "id": "t-auto-doc",
+      "proyectoId": "p-auto",
+      "titulo": "Documento",
+      "descripcion": "",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "en_revision",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {
+        "cf-auto-prod": "Nota de política"
+      },
+      "hitoId": "h-auto-doc",
+      "categoriaId": "c-auto-doc"
+    },
+    {
+      "id": "t-tyt-doc",
+      "proyectoId": "p-tyt",
+      "titulo": "Análisis de resultados Jóvenes a la E TyT",
+      "descripcion": "",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "en_progreso",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {
+        "cf-tyt-prod": "Informe"
+      },
+      "hitoId": "h-tyt-doc",
+      "categoriaId": "c-tyt-doc"
+    },
+    {
+      "id": "t-tyt-nombre",
+      "proyectoId": "p-tyt",
+      "titulo": "Definir el nombre definitivo del documento",
+      "descripcion": "El título del documento dice \"nombre por revisar\".",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-tyt-doc",
+      "categoriaId": "c-tyt-doc"
+    },
+    {
+      "id": "t-dif-doc",
+      "proyectoId": "p-dif",
+      "titulo": "Documento",
+      "descripcion": "",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "en_revision",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {
+        "cf-dif-prod": "Diagnóstico"
+      },
+      "hitoId": "h-dif-doc",
+      "categoriaId": "c-dif-doc"
+    },
+    {
+      "id": "t-utc-doc",
+      "proyectoId": "p-utc",
+      "titulo": "DTS La U en Tu Colegio (UTC)",
+      "descripcion": "",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "en_revision",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {
+        "cf-utc-prod": "Documento técnico de soporte"
+      },
+      "hitoId": "h-utc-doc",
+      "categoriaId": "c-utc-doc"
+    },
+    {
+      "id": "t-bogreg-doc",
+      "proyectoId": "p-bogreg",
+      "titulo": "Documento",
+      "descripcion": "",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "en_progreso",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {
+        "cf-bogreg-prod": "Nota de política"
+      },
+      "hitoId": "h-bogreg-doc",
+      "categoriaId": "c-bogreg-doc"
+    },
+    {
+      "id": "t-evje-r1",
+      "proyectoId": "p-evje",
+      "titulo": "Propósito analítico",
+      "descripcion": "Definir una pregunta central y preguntas secundarias que orienten cada capítulo. (Prioridad en la revisión: Crítica.)",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "alta",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-evje-crit",
+      "categoriaId": "c-evje-doc"
+    },
+    {
+      "id": "t-evje-r2",
+      "proyectoId": "p-evje",
+      "titulo": "Diagnóstico",
+      "descripcion": "Dimensionar los problemas de educación posmedia en Bogotá y justificar el valor agregado de Atenea. (Prioridad en la revisión: Crítica.)",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "alta",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-evje-crit",
+      "categoriaId": "c-evje-doc"
+    },
+    {
+      "id": "t-evje-r3",
+      "proyectoId": "p-evje",
+      "titulo": "Marco lógico",
+      "descripcion": "Vincular problemas, modificaciones del diseño, mecanismos y resultados esperados. (Prioridad en la revisión: Crítica.)",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "alta",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-evje-crit",
+      "categoriaId": "c-evje-doc"
+    },
+    {
+      "id": "t-evje-r4",
+      "proyectoId": "p-evje",
+      "titulo": "Metodología",
+      "descripcion": "Definir fuentes, indicadores, universos, unidades de análisis, criterios de comparación y limitaciones. (Prioridad en la revisión: Crítica.)",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "alta",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-evje-crit",
+      "categoriaId": "c-evje-doc"
+    },
+    {
+      "id": "t-evje-r5",
+      "proyectoId": "p-evje",
+      "titulo": "Profundidad analítica",
+      "descripcion": "Incorporar cruces, análisis de heterogeneidad y explicaciones alternativas; no limitarse a describir cifras. (Prioridad en la revisión: Crítica.)",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "alta",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-evje-crit",
+      "categoriaId": "c-evje-doc"
+    },
+    {
+      "id": "t-evje-r6",
+      "proyectoId": "p-evje",
+      "titulo": "Atribución de resultados",
+      "descripcion": "Separar evidencia histórica del programa y evidencia sobre las modificaciones desde 2024. (Prioridad en la revisión: Alta.)",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "alta",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-evje-alta",
+      "categoriaId": "c-evje-doc"
+    },
+    {
+      "id": "t-evje-r7",
+      "proyectoId": "p-evje",
+      "titulo": "Implicaciones de política",
+      "descripcion": "Traducir los hallazgos en decisiones, ajustes y preguntas pendientes de evaluación. (Prioridad en la revisión: Alta.)",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "alta",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-evje-alta",
+      "categoriaId": "c-evje-doc"
+    },
+    {
+      "id": "t-evje-r8",
+      "proyectoId": "p-evje",
+      "titulo": "Síntesis",
+      "descripcion": "Reducir redundancias y descripciones operativas; privilegiar el contenido analítico. (Prioridad en la revisión: Alta.)",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "alta",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-evje-alta",
+      "categoriaId": "c-evje-doc"
+    },
+    {
+      "id": "t-evje-c1",
+      "proyectoId": "p-evje",
+      "titulo": "Capítulo 1. Introducción",
+      "descripcion": "Resultado esperado: Un diagnóstico que fundamente la intervención y delimite las preguntas de investigación.",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-evje-cap",
+      "categoriaId": "c-evje-doc"
+    },
+    {
+      "id": "t-evje-c2",
+      "proyectoId": "p-evje",
+      "titulo": "Capítulo 2. Evolución en el diseño del programa",
+      "descripcion": "Resultado esperado: Explicar por qué se transformó el programa, no solamente cómo se transformó.",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-evje-cap",
+      "categoriaId": "c-evje-doc"
+    },
+    {
+      "id": "t-evje-c3",
+      "proyectoId": "p-evje",
+      "titulo": "Capítulo 3. Acceso",
+      "descripcion": "Resultado esperado: Comprender a quién llega el programa, quién queda por fuera y qué oportunidades adicionales genera.",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-evje-cap",
+      "categoriaId": "c-evje-doc"
+    },
+    {
+      "id": "t-evje-c4",
+      "proyectoId": "p-evje",
+      "titulo": "Capítulo 4. Permanencia",
+      "descripcion": "Resultado esperado: Identificar cuándo, quiénes y bajo qué condiciones interrumpen sus estudios, y qué mecanismos requieren ajustes.",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-evje-cap",
+      "categoriaId": "c-evje-doc"
+    },
+    {
+      "id": "t-evje-c5",
+      "proyectoId": "p-evje",
+      "titulo": "Capítulo 5. Calidad y pertinencia",
+      "descripcion": "Resultado esperado: Establecer qué atributos tienen las oportunidades financiadas y qué evidencia existe sobre los resultados efectivos de los beneficiarios.",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-evje-cap",
+      "categoriaId": "c-evje-doc"
+    },
+    {
+      "id": "t-evje-c6",
+      "proyectoId": "p-evje",
+      "titulo": "Capítulo 6. Conclusiones",
+      "descripcion": "Resultado esperado: Derivar aprendizajes e implicaciones de política pública respaldados por la evidencia.",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-evje-cap",
+      "categoriaId": "c-evje-doc"
+    },
+    {
+      "id": "t-evje-doc",
+      "proyectoId": "p-evje",
+      "titulo": "Versión ajustada del documento",
+      "descripcion": "",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {
+        "cf-evje-prod": "Informe"
+      },
+      "hitoId": "h-evje-doc",
+      "categoriaId": "c-evje-doc"
+    },
+    {
+      "id": "t-evje-estilo",
+      "proyectoId": "p-evje",
+      "titulo": "Ajustes de estilo (después de la revisión de fondo)",
+      "descripcion": "",
+      "asignados": [],
+      "inicio": "",
+      "fin": "",
+      "avance": 0,
+      "estado": "pendiente",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {},
+      "hitoId": "h-evje-doc",
+      "categoriaId": "c-evje-doc"
     }
   ]
 }
