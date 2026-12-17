@@ -197,3 +197,11 @@ dialog.ancho { width: min(900px, 96vw); }
 .g-barra.tarde-g { outline: 2px solid var(--alerta); outline-offset: 1px; }
 .hito-fila { margin-bottom: 12px; cursor: pointer; border-radius: 8px; }
 .hito-fila:hover { background: #f8faff; }
+
+/* Página de proyecto */
+.proyecto-barra { align-items: center; }
+.subtabs { display: flex; gap: 2px; background: #eceff3; padding: 3px; border-radius: 10px; }
+.subtabs button { border: none; background: none; padding: 7px 16px; border-radius: 8px; color: var(--muted); }
+.subtabs button.activa { background: #fff; color: var(--primario); font-weight: 600; box-shadow: var(--sombra); }
+.enlace-p { cursor: pointer; }
+.enlace-p:hover { color: var(--primario); text-decoration: underline; }

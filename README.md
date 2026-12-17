@@ -3,8 +3,8 @@
 Sitio web estático (GitHub Pages) para hacer seguimiento a los proyectos de investigación con el equipo de asistentes:
 
 - **Panel**: avance de cada proyecto, tareas vencidas, próximas entregas y carga de cada asistente.
-- **Tareas**: lista filtrable o tablero (arrastra las fichas entre columnas para cambiar el estado). Cada tarea tiene responsables, fechas, % de avance, prioridad, dependencias y comentarios de seguimiento.
-- **Gantt**: cronograma de un proyecto a la vez, agrupado por hitos, con escalas de días, semanas o meses, línea de hoy y tareas vencidas resaltadas.
+- Dentro de cada proyecto, **Tareas**: lista filtrable o tablero (arrastra las fichas entre columnas para cambiar el estado). Cada tarea tiene responsables, fechas, % de avance, prioridad, dependencias y comentarios de seguimiento.
+- Dentro de cada proyecto, **Gantt**: cronograma de un proyecto a la vez, agrupado por hitos, con escalas de días, semanas o meses, línea de hoy y tareas vencidas resaltadas.
 - **Proyectos** y **Equipo**: altas, ediciones y resumen de cada uno. Cada proyecto define sus propios hitos (con fecha, agrupan las tareas), categorías de tarea, campos personalizados y ficha.
 
 No necesita servidor ni base de datos: los datos se guardan en `data/datos.json` dentro de un repositorio de GitHub y cada cambio queda en el historial de commits (se puede ver quién cambió qué y volver atrás).

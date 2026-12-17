@@ -38,7 +38,7 @@
   let sucio = false;         // hay cambios sin guardar
   let vista = (location.hash || '#panel').slice(1);
   const filtros = { proyecto: '', asistente: '', estado: '', hito: '', categoria: '', texto: '', modo: 'tabla', ocultarCompletadas: false };
-  const panel = { proyecto: '' };
+  const actual = { proyecto: '', sub: 'resumen' }; // proyecto abierto y su sección
   const gantt = { proyecto: '', asistente: '', escala: 'semana', colorPor: 'hito' };
 
   const config = Object.assign(
@@ -558,10 +558,40 @@
   }
 
   // ---------- Vistas ----------
+  const VISTAS = { panel: vistaPanel, proyecto: vistaProyecto, proyectos: vistaProyectos, equipo: vistaEquipo };
   function render() {
-    $$('#tabs button').forEach((b) => b.classList.toggle('activa', b.dataset.vista === vista));
-    const v = $('#vista');
-    ({ panel: vistaPanel, tareas: vistaTareas, gantt: vistaGantt, proyectos: vistaProyectos, equipo: vistaEquipo }[vista] || vistaPanel)(v);
+    if (!VISTAS[vista]) vista = 'panel';
+    $$('#tabs button').forEach((b) => b.classList.toggle('activa', b.dataset.vista === vista || (vista === 'proyecto' && b.dataset.vista === 'proyectos')));
+    VISTAS[vista]($('#vista'));
+  }
+
+  // Abre un proyecto en una de sus secciones: resumen, tareas o gantt
+  function abrirProyecto(id, sub = 'resumen', filtrosExtra = {}) {
+    if (actual.proyecto !== id) Object.assign(filtros, { asistente: '', hito: '', categoria: '', estado: '', texto: '' });
+    actual.proyecto = id; actual.sub = sub;
+    Object.assign(filtros, filtrosExtra);
+    irA('proyecto');
+  }
+
+  function vistaProyecto(v) {
+    const p = proyecto(actual.proyecto) || datos.proyectos[0];
+    if (!p) { irA('proyectos'); return; }
+    actual.proyecto = filtros.proyecto = gantt.proyecto = p.id;
+    const subs = [['resumen', 'Resumen'], ['tareas', 'Tareas'], ['gantt', 'Gantt']];
+    v.innerHTML = `
+      <div class="barra proyecto-barra">
+        <button id="pVolver">← Proyectos</button>
+        <select id="pSel" class="sel-proyecto" style="width:auto">${opciones(datos.proyectos.map((x) => [x.id, x.nombre]), p.id)}</select>
+        <div class="subtabs">${subs.map(([k, n]) => `<button data-sub="${k}" class="${actual.sub === k ? 'activa' : ''}">${n}</button>`).join('')}</div>
+      </div>
+      <div id="subvista"></div>`;
+    $('#pVolver').onclick = () => irA('proyectos');
+    $('#pSel').onchange = (e) => abrirProyecto(e.target.value, actual.sub);
+    $$('[data-sub]', v).forEach((b) => { b.onclick = () => { actual.sub = b.dataset.sub; render(); }; });
+    const sv = $('#subvista');
+    if (actual.sub === 'tareas') vistaTareas(sv);
+    else if (actual.sub === 'gantt') vistaGantt(sv);
+    else resumenProyecto(sv, p);
   }
 
   function filaTareaLista(t) {
@@ -642,13 +672,13 @@
         ${p.ficha.length ? `<div class="tarjeta"><h3>Ficha</h3><dl class="ficha-p" style="margin:0">${p.ficha.map((f) => `<dt>${esc(f.etiqueta)}</dt><dd>${/^https?:\/\//i.test(f.valor) ? `<a href="${esc(f.valor)}" target="_blank" rel="noopener">${esc(f.valor)}</a>` : esc(f.valor) || '—'}</dd>`).join('')}</dl></div>` : ''}
         <div class="tarjeta"><h3>Comentarios recientes</h3>${comentarios.map((c) => `<div class="comentario" style="cursor:pointer" data-tarea="${c.t.id}"><div class="autor">${esc(c.autor || 'Anónimo')} · ${fmt(c.fecha)} · <span class="muted">${esc(c.t.titulo)}</span></div>${esc(c.texto)}</div>`).join('') || '<p class="muted">Aún no hay comentarios en las tareas.</p>'}</div>
       </div>`);
-    $('[data-rgantt]', v).onclick = () => { gantt.proyecto = p.id; irA('gantt'); };
-    $('[data-rtareas]', v).onclick = () => { Object.assign(filtros, { proyecto: p.id, asistente: '', hito: '', categoria: '' }); irA('tareas'); };
+    $('[data-rgantt]', v).onclick = () => abrirProyecto(p.id, 'gantt');
+    $('[data-rtareas]', v).onclick = () => abrirProyecto(p.id, 'tareas', { asistente: '', hito: '', categoria: '' });
     $('[data-rnueva]', v).onclick = () => editarTarea(null, { proyectoId: p.id });
     $('[data-reditar]', v).onclick = () => editarProyecto(p.id);
     $$('[data-tarea]', v).forEach((e) => { e.onclick = () => editarTarea(e.dataset.tarea); });
-    $$('[data-ghito]', v).forEach((e) => { e.onclick = () => { Object.assign(filtros, { proyecto: p.id, asistente: '', hito: e.dataset.ghito, categoria: '' }); irA('tareas'); }; });
-    $$('[data-asis]', v).forEach((e) => { e.onclick = () => { Object.assign(filtros, { proyecto: p.id, asistente: e.dataset.asis, hito: '', categoria: '' }); irA('tareas'); }; });
+    $$('[data-ghito]', v).forEach((e) => { e.onclick = () => abrirProyecto(p.id, 'tareas', { asistente: '', hito: e.dataset.ghito, categoria: '' }); });
+    $$('[data-asis]', v).forEach((e) => { e.onclick = () => abrirProyecto(p.id, 'tareas', { asistente: e.dataset.asis, hito: '', categoria: '' }); });
   }
 
   function vistaPanel(v) {
@@ -665,14 +695,7 @@
       $('#crearP').onclick = () => editarProyecto(); return;
     }
 
-    const selector = `<div class="barra panel-selector"><div class="campo"><label>Ver resumen de</label><select id="panelProy">${opciones(datos.proyectos.map((p) => [p.id, p.nombre]), panel.proyecto, 'Todos los proyectos')}</select></div></div>`;
-    const pSel = proyecto(panel.proyecto);
-    if (pSel) {
-      v.innerHTML = selector; resumenProyecto(v, pSel);
-      $('#panelProy').onchange = (e) => { panel.proyecto = e.target.value; render(); };
-      return;
-    }
-    panel.proyecto = '';
+    const selector = `<div class="barra panel-selector"><div class="campo"><label>Abrir un proyecto</label><select id="panelProy">${opciones(datos.proyectos.map((p) => [p.id, p.nombre]), '', 'Elige un proyecto…')}</select></div></div>`;
 
     v.innerHTML = selector + `
       <div class="kpis">
@@ -697,14 +720,13 @@
         </div>
       </div>`;
     enlazarComunes(v);
-    $('#panelProy').onchange = (e) => { panel.proyecto = e.target.value; render(); };
-    $$('[data-proy]', v).forEach((e) => { e.onclick = () => { panel.proyecto = e.dataset.proy; render(); window.scrollTo(0, 0); }; });
+    $('#panelProy').onchange = (e) => { if (e.target.value) abrirProyecto(e.target.value); };
   }
 
   function enlazarComunes(v) {
     $$('[data-tarea]', v).forEach((e) => { e.onclick = () => editarTarea(e.dataset.tarea); });
-    $$('[data-proy]', v).forEach((e) => { e.onclick = () => { gantt.proyecto = e.dataset.proy; irA('gantt'); }; });
-    $$('[data-asis]', v).forEach((e) => { e.onclick = () => { filtros.asistente = e.dataset.asis; filtros.proyecto = ''; irA('tareas'); }; });
+    $$('[data-proy]', v).forEach((e) => { e.onclick = () => abrirProyecto(e.dataset.proy); });
+    $$('[data-asis]', v).forEach((e) => { e.onclick = () => irA('equipo'); });
   }
 
   function tareasFiltradas() {
@@ -722,7 +744,6 @@
 
   function barraFiltros(extra = '') {
     return `
-      <div class="campo"><label>Proyecto</label><select id="fProy">${opciones(datos.proyectos.map((p) => [p.id, p.nombre]), filtros.proyecto, 'Todas')}</select></div>
       <div class="campo"><label>Asignada a</label><select id="fAsis">${opciones([...datos.asistentes.map((a) => [a.id, a.nombre]), ['_ninguno', 'Sin asignar']], filtros.asistente, 'Todos')}</select></div>
       ${extra}`;
   }
@@ -776,7 +797,6 @@
         };
       });
     }
-    $('#fProy').onchange = (e) => { filtros.proyecto = e.target.value; filtros.hito = ''; filtros.categoria = ''; render(); };
     $('#fAsis').onchange = (e) => { filtros.asistente = e.target.value; render(); };
     if ($('#fFase')) $('#fFase').onchange = (e) => { filtros.hito = e.target.value; render(); };
     if ($('#fCat')) $('#fCat').onchange = (e) => { filtros.categoria = e.target.value; render(); };
@@ -793,13 +813,12 @@
     const escalas = { dia: 34, semana: 16, mes: 5 };
     const dw = escalas[gantt.escala];
     // Solo se muestra el Gantt de un proyecto a la vez
-    if (!proyecto(gantt.proyecto)) gantt.proyecto = (proyecto(panel.proyecto) || datos.proyectos[0] || {}).id || '';
+    if (!proyecto(gantt.proyecto)) gantt.proyecto = (proyecto(actual.proyecto) || datos.proyectos[0] || {}).id || '';
     const proys = datos.proyectos.filter((p) => p.id === gantt.proyecto);
     const filtraT = (t) => !gantt.asistente || t.asignados.includes(gantt.asistente);
 
     v.innerHTML = `
       <div class="barra">
-        <div class="campo"><label>Proyecto</label><select id="gProy" class="sel-proyecto">${opciones(datos.proyectos.map((p) => [p.id, p.nombre]), gantt.proyecto)}</select></div>
         <div class="campo"><label>Asignada a</label><select id="gAsis">${opciones(datos.asistentes.map((a) => [a.id, a.nombre]), gantt.asistente, 'Todos')}</select></div>
         <div class="campo"><label>Escala</label><select id="gEsc">${opciones([['dia', 'Días'], ['semana', 'Semanas'], ['mes', 'Meses']], gantt.escala)}</select></div>
         <div class="campo"><label>Color de barras</label><select id="gColor">${opciones([['hito', 'Por hito'], ['categoria', 'Por categoría'], ['asistente', 'Por asistente'], ['estado', 'Por estado']], gantt.colorPor)}</select></div>
@@ -810,7 +829,6 @@
       <div class="gantt" id="ganttCont"></div>
       <p class="muted" style="margin-top:8px">Clic en una barra o nombre para editar. ◆ = hito (verde si se cumplió, borde rojo si venció). Borde rojo en una barra = tarea vencida; naranja = termina después de su hito. La línea roja vertical es hoy.</p>`;
 
-    $('#gProy').onchange = (e) => { gantt.proyecto = e.target.value; render(); };
     $('#gAsis').onchange = (e) => { gantt.asistente = e.target.value; render(); };
     $('#gEsc').onchange = (e) => { gantt.escala = e.target.value; render(); };
     $('#gColor').onchange = (e) => { gantt.colorPor = e.target.value; render(); };
@@ -917,7 +935,7 @@
         const ven = ts.filter(estaVencida).length;
         return `<div class="tarjeta" style="border-top:4px solid ${p.color}">
           <div class="fila-meta" style="margin-top:0"><span class="etiqueta-estado e-${p.estado === 'activa' ? 'en_progreso' : p.estado === 'finalizada' ? 'completada' : p.estado === 'pausada' ? 'bloqueada' : 'pendiente'}">${esc(NOMBRE_ESTADO_P[p.estado] || p.estado)}</span><span>${plural(p.hitos.length, 'hito')} · ${plural(p.categorias.length, 'categoría')} · ${plural(p.campos.length, 'campo')}</span></div>
-          <h3>${esc(p.nombre)}</h3>
+          <h3 class="enlace-p" data-abrir="${p.id}">${esc(p.nombre)}</h3>
           <p class="muted" style="margin-bottom:10px">${esc(p.descripcion || '')}</p>
           <div class="fila-meta"><span>Avance</span><span>${av}%</span></div>${barra(av, p.color)}
           <div class="fila-meta"><span>${fmt(r.ini)} → ${fmt(r.fin)}</span><span>${ts.filter((t) => t.estado === 'completada').length}/${ts.length} tareas${ven ? ` · <span class="vencida">${plural(ven, 'vencida')}</span>` : ''}</span></div>
@@ -925,8 +943,9 @@
           ${p.ficha.length ? `<dl class="ficha-p">${p.ficha.map((f) => `<dt>${esc(f.etiqueta)}</dt><dd>${/^https?:\/\//i.test(f.valor) ? `<a href="${esc(f.valor)}" target="_blank" rel="noopener">${esc(f.valor)}</a>` : esc(f.valor) || '—'}</dd>`).join('')}</dl>` : ''}
           ${p.hitos.length ? `<div class="fases-p">${hitosOrdenados(p).map((h) => { const e = estadoHito(p, h); return `<div><div class="fila-meta"><span><span style="color:${e.cumplido ? 'var(--ok)' : h.color}">◆</span> ${esc(h.nombre)} <span class="muted">· ${h.fecha ? fmtCorto(h.fecha) : 'sin fecha'}</span></span>${e.etiqueta}</div>${barra(e.avance, h.color)}</div>`; }).join('')}</div>` : ''}
           <div style="display:flex;gap:6px;margin-top:10px">
-            <button class="chico" data-gantt="${p.id}">Ver Gantt</button>
-            <button class="chico" data-vertareas="${p.id}">Ver tareas</button>
+            <button class="chico primario" data-abrir="${p.id}">Abrir</button>
+            <button class="chico" data-gantt="${p.id}">Gantt</button>
+            <button class="chico" data-vertareas="${p.id}">Tareas</button>
             <button class="chico" data-nuevat="${p.id}">+ Tarea</button>
             <span class="espacio"></span>
             <button class="chico" data-editp="${p.id}">Editar</button>
@@ -934,8 +953,9 @@
       }).join('')}<button class="tarjeta nuevo-p" id="nuevoP2">+ Agregar un proyecto</button></div>`;
     $('#nuevoP2').onclick = () => editarProyecto();
     $('#nuevoP').onclick = () => editarProyecto();
-    $$('[data-gantt]', v).forEach((e) => { e.onclick = () => { gantt.proyecto = e.dataset.gantt; irA('gantt'); }; });
-    $$('[data-vertareas]', v).forEach((e) => { e.onclick = () => { filtros.proyecto = e.dataset.vertareas; filtros.hito = ''; filtros.categoria = ''; filtros.asistente = ''; irA('tareas'); }; });
+    $$('[data-gantt]', v).forEach((e) => { e.onclick = () => abrirProyecto(e.dataset.gantt, 'gantt'); });
+    $$('[data-abrir]', v).forEach((e) => { e.onclick = () => abrirProyecto(e.dataset.abrir); });
+    $$('[data-vertareas]', v).forEach((e) => { e.onclick = () => abrirProyecto(e.dataset.vertareas, 'tareas'); });
     $$('[data-nuevat]', v).forEach((e) => { e.onclick = () => editarTarea(null, { proyectoId: e.dataset.nuevat }); });
     $$('[data-editp]', v).forEach((e) => { e.onclick = () => editarProyecto(e.dataset.editp); });
   }
@@ -955,8 +975,7 @@
           </div>
           <div class="fila-meta"><span>${abiertas.length} abiertas · ${ts.length - abiertas.length} completadas</span>${ven ? `<span class="vencida">${plural(ven, 'vencida')}</span>` : ''}</div>
           <div class="fila-meta"><span>${proys.map((p) => `<span class="punto" style="background:${p.color}" title="${esc(p.nombre)}"></span>`).join('')}${proys.map((p) => esc(p.nombre)).join(', ')}</span></div>
-          <ul class="lista-simple">${abiertas.slice(0, 6).map(filaTareaLista).join('') || '<p class="muted">Sin tareas abiertas.</p>'}</ul>
-          ${abiertas.length > 6 ? `<button class="chico" data-asis="${a.id}">Ver las ${abiertas.length}</button>` : ''}
+          <ul class="lista-simple">${abiertas.map(filaTareaLista).join('') || '<p class="muted">Sin tareas abiertas.</p>'}</ul>
         </div>`;
       }).join('') || '<div class="tarjeta vacio">Agrega a tus asistentes para poder asignarles tareas.</div>'}</div>`;
     $('#nuevoA').onclick = () => editarAsistente();
