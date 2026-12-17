@@ -9,5 +9,5 @@ window.SI_CONFIG = {
   // ruta: 'data/datos.json',
   // Correo que recibe las solicitudes de acompañamiento. Si se deja vacío,
   // las solicitudes se envían como "issues" del repositorio en GitHub.
-  correoSolicitudes: '',
+  correoSolicitudes: 'jrodriguez@agenciaatenea.gov.co',
 };
