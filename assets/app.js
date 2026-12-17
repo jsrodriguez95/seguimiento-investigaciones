@@ -682,10 +682,9 @@
   }
 
   function vistaPanel(v) {
-    const hoy = hoyISO(), en14 = sumar(hoy, 14), hace7 = sumar(hoy, -7);
+    const hoy = hoyISO(), hace7 = sumar(hoy, -7);
     const abiertas = datos.tareas.filter((t) => t.estado !== 'completada');
     const vencidas = abiertas.filter(estaVencida).sort((a, b) => a.fin.localeCompare(b.fin));
-    const proximas = abiertas.filter((t) => t.fin >= hoy && t.fin <= en14).sort((a, b) => a.fin.localeCompare(b.fin));
     const bloqueadas = abiertas.filter((t) => t.estado === 'bloqueada');
     const completadasSemana = datos.tareas.filter((t) => t.completadaEl && t.completadaEl >= hace7).length;
     const activas = datos.proyectos.filter((p) => p.estado === 'activa' || p.estado === 'planeacion');
@@ -714,10 +713,6 @@
         <div class="tarjeta"><h3>Próximos hitos</h3><ul class="lista-simple">${activas.flatMap((p) => p.hitos.map((h) => ({ p, h, e: estadoHito(p, h) }))).filter((x) => x.h.fecha && !x.e.cumplido).sort((a, b) => a.h.fecha.localeCompare(b.h.fecha)).slice(0, 8)
           .map(({ p, h, e }) => `<li data-proy="${p.id}"><span style="color:${h.color}">◆</span><span style="flex:1">${esc(h.nombre)} <span class="muted">· ${esc(p.nombre)}</span></span><span class="${e.vencido ? 'vencida' : 'muted'}">${fmtCorto(h.fecha)}</span></li>`).join('') || '<p class="muted">No hay hitos pendientes.</p>'}</ul></div>
         <div class="tarjeta"><h3>Vencidas</h3><ul class="lista-simple">${vencidas.map(filaTareaLista).join('') || '<p class="muted">Nada vencido 🎉</p>'}</ul></div>
-        <div class="tarjeta"><h3>Vencen en los próximos 14 días</h3><ul class="lista-simple">${proximas.map(filaTareaLista).join('') || '<p class="muted">Sin entregas próximas.</p>'}</ul></div>
-        <div class="tarjeta"><h3>Carga del equipo</h3>
-          ${datos.asistentes.map((a) => { const ts = abiertas.filter((t) => t.asignados.includes(a.id)); const ven = ts.filter(estaVencida).length; return `<div class="fila-meta" style="color:var(--texto);cursor:pointer" data-asis="${a.id}"><span><span class="punto" style="background:${a.color}"></span>${esc(a.nombre)}</span><span>${ts.length} abiertas${ven ? ` · <span class="vencida">${plural(ven, 'vencida')}</span>` : ''}</span></div>`; }).join('') || '<p class="muted">Agrega integrantes en la pestaña Equipo.</p>'}
-        </div>
       </div>`;
     enlazarComunes(v);
     $('#panelProy').onchange = (e) => { if (e.target.value) abrirProyecto(e.target.value); };
