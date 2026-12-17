@@ -37,7 +37,7 @@
   let sha = null;            // sha del archivo en GitHub cuando se cargó
   let sucio = false;         // hay cambios sin guardar
   let vista = (location.hash || '#panel').slice(1);
-  const filtros = { proyecto: '', asistente: '', estado: '', texto: '', modo: 'tabla', ocultarCompletadas: false };
+  const filtros = { proyecto: '', asistente: '', estado: '', fase: '', categoria: '', texto: '', modo: 'tabla', ocultarCompletadas: false };
   const gantt = { proyecto: '', asistente: '', escala: 'semana', colorPor: 'proyecto' };
 
   const config = Object.assign(
@@ -150,7 +150,12 @@
     datos.asistentes = datos.asistentes || [];
     datos.proyectos = datos.proyectos || [];
     datos.tareas = datos.tareas || [];
+    datos.proyectos.forEach((p) => {
+      p.fases = p.fases || []; p.categorias = p.categorias || []; p.campos = p.campos || []; p.ficha = p.ficha || [];
+      if (p.codigo) { p.ficha.unshift({ etiqueta: 'Código / financiación', valor: p.codigo }); delete p.codigo; }
+    });
     datos.tareas.forEach((t) => {
+      t.valores = t.valores || {}; t.faseId = t.faseId || ''; t.categoriaId = t.categoriaId || '';
       t.asignados = t.asignados || []; t.dependencias = t.dependencias || []; t.comentarios = t.comentarios || [];
       t.avance = Number(t.avance) || 0; t.estado = t.estado || 'pendiente';
       if (!t.fin) t.fin = t.inicio; if (!t.inicio) t.inicio = t.fin || hoyISO(); if (!t.fin) t.fin = t.inicio;
@@ -213,8 +218,9 @@
   function cambio() { marcarSucio(true); render(); }
 
   // ---------- Modal genérico ----------
-  function abrirModal({ titulo, cuerpo, alGuardar, alEliminar, alAbrir, textoAceptar = 'Guardar' }) {
+  function abrirModal({ titulo, cuerpo, alGuardar, alEliminar, alAbrir, textoAceptar = 'Guardar', ancho = false }) {
     const m = $('#modal');
+    m.classList.toggle('ancho', ancho);
     $('#modalTitulo').textContent = titulo;
     $('#modalCuerpo').innerHTML = cuerpo;
     $('#modalAceptar').textContent = textoAceptar;
@@ -234,13 +240,79 @@
   const val = (c, n) => { const e = c.querySelector(`[name="${n}"]`); return e ? e.value.trim() : ''; };
   const marcados = (c, n) => $$(`[name="${n}"]:checked`, c).map((e) => e.value);
 
+  // ---------- Estructura propia de cada investigación ----------
+  const TIPOS_CAMPO = [['texto', 'Texto'], ['numero', 'Número'], ['fecha', 'Fecha'], ['lista', 'Lista de opciones'], ['casilla', 'Sí / no'], ['enlace', 'Enlace (URL)']];
+  const fase = (p, id) => (p && p.fases || []).find((f) => f.id === id);
+  const categoria = (p, id) => (p && p.categorias || []).find((c) => c.id === id);
+  const chip = (txt, color) => `<span class="chip" style="--c:${color || '#868e96'}">${esc(txt)}</span>`;
+  function chipsTarea(t) {
+    const p = proyecto(t.proyectoId); const f = fase(p, t.faseId); const c = categoria(p, t.categoriaId);
+    return (f ? chip(f.nombre, f.color || p.color) : '') + (c ? chip(c.nombre, c.color) : '');
+  }
+  function valorCampoHtml(campo, v) {
+    if (v === undefined || v === null || v === '') return '<span class="muted">—</span>';
+    if (campo.tipo === 'casilla') return v ? 'Sí' : 'No';
+    if (campo.tipo === 'fecha') return fmt(v);
+    if (campo.tipo === 'enlace') return /^https?:\/\//i.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Abrir ↗</a>` : esc(v);
+    return esc(v);
+  }
+  function inputCampo(campo, v) {
+    const n = 'cf_' + campo.id;
+    switch (campo.tipo) {
+      case 'numero': return `<input type="number" step="any" name="${n}" value="${esc(v ?? '')}">`;
+      case 'fecha': return `<input type="date" name="${n}" value="${esc(v ?? '')}">`;
+      case 'enlace': return `<input type="url" name="${n}" value="${esc(v ?? '')}" placeholder="https://…">`;
+      case 'casilla': return `<div class="casillas"><label><input type="checkbox" name="${n}" ${v ? 'checked' : ''}>Sí</label></div>`;
+      case 'lista': return `<select name="${n}">${opciones((campo.opciones || []).map((o) => [o, o]), v, '—')}</select>`;
+      default: return `<input name="${n}" value="${esc(v ?? '')}">`;
+    }
+  }
+  function leerCampo(c, campo) {
+    const e = c.querySelector(`[name="cf_${campo.id}"]`); if (!e) return undefined;
+    if (campo.tipo === 'casilla') return e.checked;
+    if (campo.tipo === 'numero') return e.value === '' ? '' : Number(e.value);
+    return e.value.trim();
+  }
+
+  /* Editor de listas dentro de un formulario: filas con entradas, subir/bajar y quitar. */
+  function editorLista(cont, items, columnas, nuevo, textoAgregar) {
+    const dibujar = () => {
+      cont.innerHTML = `${items.map((it, i) => `<div class="ed-fila">${columnas.map((col) => {
+        const v = it[col.k] ?? '';
+        if (col.tipo === 'color') return `<input type="color" data-i="${i}" data-k="${col.k}" value="${esc(v)}" class="ed-color">`;
+        if (col.tipo === 'select') return `<select data-i="${i}" data-k="${col.k}" style="flex:${col.flex || 1}">${opciones(col.opciones, v)}</select>`;
+        if (col.tipo === 'date') return `<input type="date" data-i="${i}" data-k="${col.k}" value="${esc(v)}" title="${esc(col.ph || '')}" style="flex:${col.flex || 1}">`;
+        if (col.tipo === 'check') return `<label class="ed-check" title="${esc(col.ph)}"><input type="checkbox" data-i="${i}" data-k="${col.k}" ${v ? 'checked' : ''}>${esc(col.ph)}</label>`;
+        const oculto = col.siTipo && it.tipo !== col.siTipo;
+        return `<input data-i="${i}" data-k="${col.k}" value="${esc(Array.isArray(v) ? v.join(', ') : v)}" placeholder="${esc(col.ph || '')}" style="flex:${col.flex || 1};${oculto ? 'display:none' : ''}">`;
+      }).join('')}
+        <button type="button" class="chico" data-sube="${i}" title="Subir" ${i ? '' : 'disabled'}>↑</button>
+        <button type="button" class="chico" data-baja="${i}" title="Bajar" ${i < items.length - 1 ? '' : 'disabled'}>↓</button>
+        <button type="button" class="chico peligro" data-quita="${i}" title="Quitar">✕</button></div>`).join('')}
+        <button type="button" class="chico" data-agrega>+ ${esc(textoAgregar)}</button>`;
+      $$('[data-k]', cont).forEach((e) => {
+        const ev = e.type === 'checkbox' || e.tagName === 'SELECT' ? 'change' : 'input';
+        e.addEventListener(ev, () => {
+          const it = items[+e.dataset.i];
+          it[e.dataset.k] = e.type === 'checkbox' ? e.checked : e.value;
+          if (e.dataset.k === 'tipo') dibujar();
+        });
+      });
+      $$('[data-sube]', cont).forEach((b) => { b.onclick = () => { const i = +b.dataset.sube; [items[i - 1], items[i]] = [items[i], items[i - 1]]; dibujar(); }; });
+      $$('[data-baja]', cont).forEach((b) => { b.onclick = () => { const i = +b.dataset.baja; [items[i + 1], items[i]] = [items[i], items[i + 1]]; dibujar(); }; });
+      $$('[data-quita]', cont).forEach((b) => { b.onclick = () => { items.splice(+b.dataset.quita, 1); dibujar(); }; });
+      $('[data-agrega]', cont).onclick = () => { items.push(nuevo()); dibujar(); const ins = $$('.ed-fila', cont).pop(); if (ins) ins.querySelector('input:not([type=color])').focus(); };
+    };
+    dibujar();
+  }
+
   // ---------- Formularios ----------
   function editarTarea(id, preset = {}) {
     const nueva = !id;
     const t = nueva ? Object.assign({
       id: uid('t'), proyectoId: filtros.proyecto || gantt.proyecto || (datos.proyectos[0] || {}).id || '', titulo: '', descripcion: '',
       asignados: [], inicio: hoyISO(), fin: sumar(hoyISO(), 7), avance: 0, estado: 'pendiente', prioridad: 'media',
-      hito: false, dependencias: [], comentarios: [],
+      hito: false, dependencias: [], comentarios: [], faseId: '', categoriaId: '', valores: {},
     }, preset) : tarea(id);
     if (!datos.proyectos.length) { toast('Primero crea una investigación.'); return; }
 
@@ -248,10 +320,20 @@
       const otras = tareasDe(pid).filter((x) => x.id !== t.id);
       return otras.length ? `<div class="casillas">${otras.map((x) => `<label><input type="checkbox" name="dependencias" value="${x.id}" ${t.dependencias.includes(x.id) ? 'checked' : ''}>${esc(x.titulo)}</label>`).join('')}</div>` : '<span class="muted">No hay otras tareas en esta investigación.</span>';
     };
+    // Fase, categoría y campos propios de la investigación elegida
+    const extraHtml = (pid) => {
+      const p = proyecto(pid) || {};
+      const partes = [];
+      if ((p.fases || []).length) partes.push(campo('Fase / etapa', `<select name="faseId">${opciones(p.fases.map((f) => [f.id, f.nombre]), t.faseId, 'Sin fase')}</select>`));
+      if ((p.categorias || []).length) partes.push(campo('Categoría', `<select name="categoriaId">${opciones(p.categorias.map((c) => [c.id, c.nombre]), t.categoriaId, 'Sin categoría')}</select>`));
+      (p.campos || []).forEach((cf) => partes.push(campo(esc(cf.nombre), inputCampo(cf, t.valores[cf.id]))));
+      return partes.join('');
+    };
     const cuerpo = [
       campo('Título', `<input name="titulo" required value="${esc(t.titulo)}">`, true),
       campo('Investigación', `<select name="proyectoId">${opciones(datos.proyectos.map((p) => [p.id, p.nombre]), t.proyectoId)}</select>`),
       campo('Estado', `<select name="estado">${opciones(ESTADOS, t.estado)}</select>`),
+      `<div class="completo sub-grid" id="extraCont">${extraHtml(t.proyectoId)}</div>`,
       campo('Asignada a', datos.asistentes.length ? `<div class="casillas">${datos.asistentes.map((a) => `<label><input type="checkbox" name="asignados" value="${a.id}" ${t.asignados.includes(a.id) ? 'checked' : ''}><span class="punto" style="background:${a.color}"></span>${esc(a.nombre)}</label>`).join('')}</div>` : '<span class="muted">Agrega asistentes en la pestaña Equipo.</span>', true),
       campo('Inicio', `<input type="date" name="inicio" required value="${t.inicio}">`),
       campo('Fin', `<input type="date" name="fin" required value="${t.fin}">`),
@@ -269,15 +351,19 @@
       alAbrir: (c) => {
         const r = c.querySelector('[name="avance"]');
         r.oninput = () => { $('#avVal').textContent = r.value + '%'; };
-        c.querySelector('[name="proyectoId"]').onchange = (e) => { $('#depsCont').innerHTML = depsHtml(e.target.value); };
+        c.querySelector('[name="proyectoId"]').onchange = (e) => { $('#depsCont').innerHTML = depsHtml(e.target.value); $('#extraCont').innerHTML = extraHtml(e.target.value); };
         c.querySelector('[name="titulo"]').focus();
       },
       alGuardar: (c) => {
         const inicio = val(c, 'inicio'), fin = val(c, 'fin');
         if (fin < inicio) { toast('La fecha de fin no puede ser anterior al inicio.'); return false; }
         const antes = t.estado;
+        const pid = val(c, 'proyectoId'); const p = proyecto(pid) || {};
+        const valores = {};
+        (p.campos || []).forEach((cf) => { const v = leerCampo(c, cf); if (v !== undefined && v !== '' && v !== false) valores[cf.id] = v; });
         Object.assign(t, {
-          titulo: val(c, 'titulo'), proyectoId: val(c, 'proyectoId'), estado: val(c, 'estado'),
+          titulo: val(c, 'titulo'), proyectoId: pid, estado: val(c, 'estado'),
+          faseId: val(c, 'faseId'), categoriaId: val(c, 'categoriaId'), valores,
           asignados: marcados(c, 'asignados'), inicio, fin, avance: Number(val(c, 'avance')),
           prioridad: val(c, 'prioridad'), hito: c.querySelector('[name="hito"]').checked,
           dependencias: marcados(c, 'dependencias'), descripcion: val(c, 'descripcion'),
@@ -299,9 +385,16 @@
 
   function editarProyecto(id) {
     const nueva = !id;
-    const p = nueva ? { id: uid('p'), nombre: '', descripcion: '', lider: config.usuario || '', inicio: hoyISO(), fin: sumar(hoyISO(), 180), estado: 'activa', color: COLORES[datos.proyectos.length % COLORES.length] } : proyecto(id);
+    const p = nueva ? { id: uid('p'), nombre: '', descripcion: '', lider: config.usuario || '', inicio: hoyISO(), fin: sumar(hoyISO(), 180), estado: 'activa', color: COLORES[datos.proyectos.length % COLORES.length], fases: [], categorias: [], campos: [], ficha: [] } : proyecto(id);
+    // Copias de trabajo: solo se aplican al guardar
+    const copia = (arr) => JSON.parse(JSON.stringify(arr || []));
+    let fases = copia(p.fases), categorias = copia(p.categorias), campos = copia(p.campos), ficha = copia(p.ficha);
+    campos.forEach((cf) => { cf.opciones = (cf.opciones || []).join(', '); });
+    const otros = datos.proyectos.filter((x) => x.id !== p.id && ((x.fases || []).length || (x.categorias || []).length || (x.campos || []).length || (x.ficha || []).length));
+
     abrirModal({
       titulo: nueva ? 'Nueva investigación' : 'Editar investigación',
+      ancho: true,
       cuerpo: [
         campo('Nombre', `<input name="nombre" required value="${esc(p.nombre)}">`, true),
         campo('Investigador(a) principal', `<input name="lider" value="${esc(p.lider)}">`),
@@ -309,13 +402,47 @@
         campo('Inicio', `<input type="date" name="inicio" value="${p.inicio || ''}">`),
         campo('Fin previsto', `<input type="date" name="fin" value="${p.fin || ''}">`),
         campo('Color', `<input type="color" name="color" value="${p.color}">`),
-        campo('Financiación / código', `<input name="codigo" value="${esc(p.codigo || '')}">`),
+        otros.length ? campo('Copiar estructura de otra investigación', `<div style="display:flex;gap:6px"><select id="copiarDe">${opciones(otros.map((x) => [x.id, x.nombre]), '', '—')}</select><button type="button" id="btnCopiar">Copiar</button></div>`) : '<div></div>',
         campo('Descripción / objetivo', `<textarea name="descripcion">${esc(p.descripcion)}</textarea>`, true),
+        `<div class="completo seccion-form"><h3>Ficha de la investigación</h3><p class="ayuda">Datos libres que quieras registrar: financiador, código, aval ético, convocatoria, enlaces…</p><div id="edFicha"></div></div>`,
+        `<div class="completo seccion-form"><h3>Fases o etapas</h3><p class="ayuda">Agrupan las tareas en el Gantt y permiten filtrar. Las fechas son opcionales; si las dejas vacías se calculan con las tareas.</p><div id="edFases"></div></div>`,
+        `<div class="completo seccion-form"><h3>Categorías de tarea</h3><p class="ayuda">Por ejemplo: Entregable, Trabajo de campo, Escritura, Administrativo.</p><div id="edCategorias"></div></div>`,
+        `<div class="completo seccion-form"><h3>Campos personalizados de las tareas</h3><p class="ayuda">Información extra que se pide en cada tarea de esta investigación. Para "Lista de opciones", escribe las opciones separadas por comas. Marca "En lista" para verlo como columna.</p><div id="edCampos"></div></div>`,
       ].join(''),
-      alAbrir: (c) => c.querySelector('[name="nombre"]').focus(),
+      alAbrir: (c) => {
+        const montar = () => {
+          editorLista($('#edFicha', c), ficha, [{ k: 'etiqueta', ph: 'Dato (p. ej. Financiador)' }, { k: 'valor', ph: 'Valor', flex: 2 }], () => ({ etiqueta: '', valor: '' }), 'Agregar dato');
+          editorLista($('#edFases', c), fases, [{ k: 'color', tipo: 'color' }, { k: 'nombre', ph: 'Nombre de la fase', flex: 2 }, { k: 'inicio', tipo: 'date', ph: 'Inicio' }, { k: 'fin', tipo: 'date', ph: 'Fin' }], () => ({ id: uid('f'), nombre: '', color: p.color || '#2457d6', inicio: '', fin: '' }), 'Agregar fase');
+          editorLista($('#edCategorias', c), categorias, [{ k: 'color', tipo: 'color' }, { k: 'nombre', ph: 'Nombre de la categoría', flex: 2 }], () => ({ id: uid('c'), nombre: '', color: COLORES[categorias.length % COLORES.length] }), 'Agregar categoría');
+          editorLista($('#edCampos', c), campos, [{ k: 'nombre', ph: 'Nombre del campo', flex: 2 }, { k: 'tipo', tipo: 'select', opciones: TIPOS_CAMPO }, { k: 'opciones', ph: 'Opción 1, opción 2…', flex: 2, siTipo: 'lista' }, { k: 'enTabla', tipo: 'check', ph: 'En lista' }], () => ({ id: uid('cf'), nombre: '', tipo: 'texto', opciones: '', enTabla: false }), 'Agregar campo');
+        };
+        montar();
+        const bc = $('#btnCopiar', c);
+        if (bc) bc.onclick = () => {
+          const o = proyecto($('#copiarDe', c).value); if (!o) return;
+          const nuevosIds = (arr, pre) => copia(arr).map((x) => Object.assign(x, { id: uid(pre) }));
+          fases = nuevosIds(o.fases, 'f').map((f) => Object.assign(f, { inicio: '', fin: '' }));
+          categorias = nuevosIds(o.categorias, 'c');
+          campos = nuevosIds(o.campos, 'cf'); campos.forEach((cf) => { cf.opciones = (cf.opciones || []).join(', '); });
+          ficha = copia(o.ficha).map((f) => ({ etiqueta: f.etiqueta, valor: '' }));
+          montar(); toast('Estructura copiada. Revisa y guarda.');
+        };
+        c.querySelector('[name="nombre"]').focus();
+      },
       alGuardar: (c) => {
-        Object.assign(p, { nombre: val(c, 'nombre'), lider: val(c, 'lider'), estado: val(c, 'estado'), inicio: val(c, 'inicio'), fin: val(c, 'fin'), color: val(c, 'color'), codigo: val(c, 'codigo'), descripcion: val(c, 'descripcion') });
+        Object.assign(p, { nombre: val(c, 'nombre'), lider: val(c, 'lider'), estado: val(c, 'estado'), inicio: val(c, 'inicio'), fin: val(c, 'fin'), color: val(c, 'color'), descripcion: val(c, 'descripcion') });
+        p.ficha = ficha.filter((f) => f.etiqueta.trim() || f.valor.trim()).map((f) => ({ etiqueta: f.etiqueta.trim(), valor: f.valor.trim() }));
+        p.fases = fases.filter((f) => f.nombre.trim()).map((f) => ({ id: f.id, nombre: f.nombre.trim(), color: f.color, inicio: f.inicio || '', fin: f.fin || '' }));
+        p.categorias = categorias.filter((x) => x.nombre.trim()).map((x) => ({ id: x.id, nombre: x.nombre.trim(), color: x.color }));
+        p.campos = campos.filter((x) => x.nombre.trim()).map((x) => ({ id: x.id, nombre: x.nombre.trim(), tipo: x.tipo, enTabla: !!x.enTabla, opciones: x.tipo === 'lista' ? String(x.opciones || '').split(',').map((s) => s.trim()).filter(Boolean) : [] }));
+        delete p.codigo;
         if (nueva) datos.proyectos.push(p);
+        // Limpiar referencias a fases/categorías/campos que ya no existen
+        tareasDe(p.id).forEach((t) => {
+          if (t.faseId && !fase(p, t.faseId)) t.faseId = '';
+          if (t.categoriaId && !categoria(p, t.categoriaId)) t.categoriaId = '';
+          Object.keys(t.valores).forEach((k) => { if (!p.campos.some((cf) => cf.id === k)) delete t.valores[k]; });
+        });
         cambio();
       },
       alEliminar: nueva ? null : () => {
@@ -477,7 +604,9 @@
       (!filtros.asistente || (filtros.asistente === '_ninguno' ? !t.asignados.length : t.asignados.includes(filtros.asistente))) &&
       (!filtros.estado || (filtros.estado === '_vencidas' ? estaVencida(t) : t.estado === filtros.estado)) &&
       (!filtros.ocultarCompletadas || t.estado !== 'completada') &&
-      (!q || (t.titulo + ' ' + t.descripcion).toLowerCase().includes(q))
+      (!filtros.proyecto || !filtros.fase || (filtros.fase === '_ninguna' ? !t.faseId : t.faseId === filtros.fase)) &&
+      (!filtros.proyecto || !filtros.categoria || t.categoriaId === filtros.categoria) &&
+      (!q || (t.titulo + ' ' + t.descripcion + ' ' + Object.values(t.valores).join(' ')).toLowerCase().includes(q))
     ).sort((a, b) => a.fin.localeCompare(b.fin));
   }
 
@@ -490,9 +619,13 @@
 
   function vistaTareas(v) {
     const ts = tareasFiltradas();
+    const pSel = proyecto(filtros.proyecto);
+    const filtrosP = pSel ? (pSel.fases.length ? `<div class="campo"><label>Fase</label><select id="fFase">${opciones([...pSel.fases.map((f) => [f.id, f.nombre]), ['_ninguna', 'Sin fase']], filtros.fase, 'Todas')}</select></div>` : '') +
+      (pSel.categorias.length ? `<div class="campo"><label>Categoría</label><select id="fCat">${opciones(pSel.categorias.map((c) => [c.id, c.nombre]), filtros.categoria, 'Todas')}</select></div>` : '') : '';
+    const colsExtra = pSel ? pSel.campos.filter((cf) => cf.enTabla) : [];
     v.innerHTML = `
       <div class="barra">
-        ${barraFiltros(`<div class="campo"><label>Estado</label><select id="fEst">${opciones([...ESTADOS, ['_vencidas', 'Vencidas']], filtros.estado, 'Todos')}</select></div>
+        ${barraFiltros(`${filtrosP}<div class="campo"><label>Estado</label><select id="fEst">${opciones([...ESTADOS, ['_vencidas', 'Vencidas']], filtros.estado, 'Todos')}</select></div>
         <div class="campo"><label>Buscar</label><input id="fTxt" value="${esc(filtros.texto)}" placeholder="Título o descripción"></div>
         <div class="casillas"><label><input type="checkbox" id="fOcultar" ${filtros.ocultarCompletadas ? 'checked' : ''}>Ocultar completadas</label></div>`)}
         <span class="espacio"></span>
@@ -502,10 +635,12 @@
       <div id="contTareas"></div>`;
     const cont = $('#contTareas');
     if (filtros.modo === 'tabla') {
-      cont.innerHTML = ts.length ? `<div class="tabla-envoltorio"><table><thead><tr><th>Tarea</th><th>Investigación</th><th>Asignada a</th><th>Inicio</th><th>Fin</th><th style="width:140px">Avance</th><th>Estado</th></tr></thead><tbody>
+      cont.innerHTML = ts.length ? `<div class="tabla-envoltorio"><table><thead><tr><th>Tarea</th>${pSel ? '' : '<th>Investigación</th>'}<th>Fase / categoría</th>${colsExtra.map((cf) => `<th>${esc(cf.nombre)}</th>`).join('')}<th>Asignada a</th><th>Inicio</th><th>Fin</th><th style="width:140px">Avance</th><th>Estado</th></tr></thead><tbody>
         ${ts.map((t) => { const p = proyecto(t.proyectoId) || {}; return `<tr class="clic" data-tarea="${t.id}">
           <td>${t.hito ? '◆ ' : ''}${esc(t.titulo)}${t.prioridad === 'alta' ? ' <span class="vencida" title="Prioridad alta">!</span>' : ''}</td>
-          <td><span class="punto" style="background:${p.color || '#999'}"></span>${esc(p.nombre || '—')}</td>
+          ${pSel ? '' : `<td><span class="punto" style="background:${p.color || '#999'}"></span>${esc(p.nombre || '—')}</td>`}
+          <td>${chipsTarea(t) || '<span class="muted">—</span>'}</td>
+          ${colsExtra.map((cf) => `<td>${valorCampoHtml(cf, t.valores[cf.id])}</td>`).join('')}
           <td>${avatares(t.asignados)}</td><td>${fmtCorto(t.inicio)}</td>
           <td class="${estaVencida(t) ? 'vencida' : ''}">${fmtCorto(t.fin)}</td>
           <td><div class="fila-meta" style="margin:0 0 3px"><span></span><span>${t.avance}%</span></div>${barra(t.avance, p.color)}</td>
@@ -516,7 +651,7 @@
         <div class="columna" data-estado="${e}"><h3><span>${n}</span><span class="muted">${col.length}</span></h3>
         ${col.map((t) => { const p = proyecto(t.proyectoId) || {}; return `<div class="ficha" draggable="true" data-tarea="${t.id}" style="border-left-color:${p.color || '#999'}">
           <div class="titulo">${t.hito ? '◆ ' : ''}${esc(t.titulo)}</div><div class="muted" style="margin-bottom:6px">${esc(p.nombre || '')}</div>
-          ${barra(t.avance, p.color)}<div class="fila-meta"><span>${avatares(t.asignados)}</span><span class="${estaVencida(t) ? 'vencida' : ''}">${fmtCorto(t.fin)}</span></div></div>`; }).join('')}
+          ${chipsTarea(t) ? `<div style="margin-bottom:6px">${chipsTarea(t)}</div>` : ''}${barra(t.avance, p.color)}<div class="fila-meta"><span>${avatares(t.asignados)}</span><span class="${estaVencida(t) ? 'vencida' : ''}">${fmtCorto(t.fin)}</span></div></div>`; }).join('')}
         </div>`; }).join('')}</div>`;
       $$('.ficha', cont).forEach((f) => { f.ondragstart = (e) => e.dataTransfer.setData('text/plain', f.dataset.tarea); });
       $$('.columna', cont).forEach((c) => {
@@ -531,8 +666,10 @@
         };
       });
     }
-    $('#fProy').onchange = (e) => { filtros.proyecto = e.target.value; render(); };
+    $('#fProy').onchange = (e) => { filtros.proyecto = e.target.value; filtros.fase = ''; filtros.categoria = ''; render(); };
     $('#fAsis').onchange = (e) => { filtros.asistente = e.target.value; render(); };
+    if ($('#fFase')) $('#fFase').onchange = (e) => { filtros.fase = e.target.value; render(); };
+    if ($('#fCat')) $('#fCat').onchange = (e) => { filtros.categoria = e.target.value; render(); };
     $('#fEst').onchange = (e) => { filtros.estado = e.target.value; render(); };
     $('#fOcultar').onchange = (e) => { filtros.ocultarCompletadas = e.target.checked; render(); };
     $('#fTxt').oninput = (e) => { filtros.texto = e.target.value; clearTimeout(vistaTareas._t); vistaTareas._t = setTimeout(() => { render(); const i = $('#fTxt'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
@@ -553,7 +690,7 @@
         <div class="campo"><label>Investigación</label><select id="gProy">${opciones(datos.proyectos.map((p) => [p.id, p.nombre]), gantt.proyecto, 'Todas')}</select></div>
         <div class="campo"><label>Asignada a</label><select id="gAsis">${opciones(datos.asistentes.map((a) => [a.id, a.nombre]), gantt.asistente, 'Todos')}</select></div>
         <div class="campo"><label>Escala</label><select id="gEsc">${opciones([['dia', 'Días'], ['semana', 'Semanas'], ['mes', 'Meses']], gantt.escala)}</select></div>
-        <div class="campo"><label>Color de barras</label><select id="gColor">${opciones([['proyecto', 'Por investigación'], ['asistente', 'Por asistente'], ['estado', 'Por estado']], gantt.colorPor)}</select></div>
+        <div class="campo"><label>Color de barras</label><select id="gColor">${opciones([['proyecto', 'Por investigación'], ['asistente', 'Por asistente'], ['estado', 'Por estado'], ['categoria', 'Por categoría'], ['fase', 'Por fase']], gantt.colorPor)}</select></div>
         <span class="espacio"></span>
         <button id="gHoy">Ir a hoy</button>
         <button class="primario" id="gNueva">+ Nueva tarea</button>
@@ -568,7 +705,7 @@
     $('#gNueva').onclick = () => editarTarea(null, gantt.proyecto ? { proyectoId: gantt.proyecto } : {});
 
     const todas = proys.flatMap((p) => tareasDe(p.id).filter(filtraT));
-    const fechas = [...todas.flatMap((t) => [t.inicio, t.fin]), ...proys.flatMap((p) => [p.inicio, p.fin]), hoyISO()].filter(Boolean).sort();
+    const fechas = [...todas.flatMap((t) => [t.inicio, t.fin]), ...proys.flatMap((p) => [p.inicio, p.fin, ...p.fases.flatMap((f) => [f.inicio, f.fin])]), hoyISO()].filter(Boolean).sort();
     const cont = $('#ganttCont');
     if (!proys.length) { cont.innerHTML = '<div class="vacio">No hay investigaciones.</div>'; return; }
 
@@ -606,6 +743,8 @@
 
     const colorDe = (t, p) => {
       if (gantt.colorPor === 'asistente') { const a = asistente(t.asignados[0]); return a ? a.color : '#9aa1ab'; }
+      if (gantt.colorPor === 'categoria') { const c = categoria(p, t.categoriaId); return c ? c.color : '#9aa1ab'; }
+      if (gantt.colorPor === 'fase') { const f = fase(p, t.faseId); return f ? f.color : '#9aa1ab'; }
       if (gantt.colorPor === 'estado') return { pendiente: '#9aa1ab', en_progreso: '#2457d6', en_revision: '#7e22ce', bloqueada: '#d1343a', completada: '#2f9e44' }[t.estado];
       return p.color;
     };
@@ -619,17 +758,33 @@
       const barraP = r.ini && r.fin ? `<div class="g-barra resumen" style="left:${x(r.ini)}px;width:${(dias(r.ini, r.fin) + 1) * dw}px;background:${p.color}" title="${esc(p.nombre)}: ${fmt(r.ini)} → ${fmt(r.fin)} · ${av}%"><div class="relleno" style="width:${av}%"></div></div>` : '';
       filas += `<div class="g-fila grupo"><div class="g-etiqueta" data-editp="${p.id}"><span class="punto" style="background:${p.color}"></span><span class="nombre">${esc(p.nombre)}</span><span class="muted">${av}%</span></div>
         <div class="g-linea" style="width:${ancho}px">${capaFondo}${barraP}</div></div>`;
-      ts.forEach((t) => {
+      const filaTarea = (t, sangria) => {
         const c = colorDe(t, p);
         const nombres = t.asignados.map((id) => (asistente(id) || {}).nombre).filter(Boolean).join(', ');
         const deps = t.dependencias.map((id) => (tarea(id) || {}).titulo).filter(Boolean).join(', ');
-        const tip = `${t.titulo}\n${fmt(t.inicio)} → ${fmt(t.fin)} · ${t.avance}% · ${NOMBRE_ESTADO[t.estado]}${nombres ? '\nAsignada a: ' + nombres : ''}${deps ? '\nDepende de: ' + deps : ''}`;
+        const cat = categoria(p, t.categoriaId);
+        const tip = `${t.titulo}\n${fmt(t.inicio)} → ${fmt(t.fin)} · ${t.avance}% · ${NOMBRE_ESTADO[t.estado]}${cat ? '\nCategoría: ' + cat.nombre : ''}${nombres ? '\nAsignada a: ' + nombres : ''}${deps ? '\nDepende de: ' + deps : ''}`;
         const elemento = t.hito
           ? `<div class="g-hito" data-tarea="${t.id}" style="left:${x(t.fin) + dw / 2 - 8}px;background:${c}" title="${esc(tip)}"></div>`
           : `<div class="g-barra ${estaVencida(t) ? 'vencida-g' : ''}" data-tarea="${t.id}" style="left:${x(t.inicio)}px;width:${Math.max(dw, (dias(t.inicio, t.fin) + 1) * dw)}px;background:${c}" title="${esc(tip)}"><div class="relleno" style="width:${t.avance}%"></div><span class="texto">${t.avance}%${nombres && dw * (dias(t.inicio, t.fin) + 1) > 90 ? ' · ' + esc(nombres) : ''}</span></div>`;
-        filas += `<div class="g-fila"><div class="g-etiqueta" data-tarea="${t.id}" title="${esc(tip)}"><span class="nombre" style="padding-left:16px">${t.hito ? '◆ ' : ''}${esc(t.titulo)}</span>${avatares(t.asignados).includes('avatar') ? avatares(t.asignados) : ''}</div>
+        filas += `<div class="g-fila"><div class="g-etiqueta" data-tarea="${t.id}" title="${esc(tip)}"><span class="nombre" style="padding-left:${sangria}px">${t.hito ? '◆ ' : ''}${esc(t.titulo)}</span>${avatares(t.asignados).includes('avatar') ? avatares(t.asignados) : ''}</div>
           <div class="g-linea" style="width:${ancho}px">${capaFondo}${elemento}</div></div>`;
-      });
+      };
+      if (p.fases.length) {
+        const grupos = [...p.fases.map((f) => ({ f, ts: ts.filter((t) => t.faseId === f.id) })), { f: null, ts: ts.filter((t) => !fase(p, t.faseId)) }];
+        grupos.forEach(({ f, ts: tf }) => {
+          if (!f && !tf.length) return;
+          if (gantt.asistente && !tf.length) return;
+          const ini = [f && f.inicio, ...tf.map((t) => t.inicio)].filter(Boolean).sort()[0];
+          const fin = [f && f.fin, ...tf.map((t) => t.fin)].filter(Boolean).sort().pop();
+          const col = (f && f.color) || '#9aa1ab';
+          const avF = (() => { const xs = tf.filter((t) => !t.hito); if (!xs.length) return 0; let w = 0, sm = 0; xs.forEach((t) => { const d = dias(t.inicio, t.fin) + 1; w += d; sm += d * t.avance; }); return Math.round(sm / w); })();
+          const bF = ini && fin ? `<div class="g-barra fase" style="left:${x(ini)}px;width:${(dias(ini, fin) + 1) * dw}px;border-color:${col};color:${col}" title="${esc(f ? f.nombre : 'Sin fase')}: ${fmt(ini)} → ${fmt(fin)} · ${avF}%"><div class="relleno" style="width:${avF}%;background:${col}"></div></div>` : '';
+          filas += `<div class="g-fila subgrupo"><div class="g-etiqueta" data-editp="${p.id}"><span class="nombre" style="padding-left:10px"><span class="punto" style="background:${col};border-radius:2px"></span>${esc(f ? f.nombre : 'Sin fase')}</span><span class="muted">${tf.length ? avF + '%' : ''}</span></div>
+            <div class="g-linea" style="width:${ancho}px">${capaFondo}${bF}</div></div>`;
+          tf.forEach((t) => filaTarea(t, 30));
+        });
+      } else ts.forEach((t) => filaTarea(t, 16));
       if (!ts.length) filas += `<div class="g-fila"><div class="g-etiqueta muted" data-nuevap="${p.id}"><span class="nombre" style="padding-left:16px">+ Agregar tarea</span></div><div class="g-linea" style="width:${ancho}px">${capaFondo}</div></div>`;
     });
     cont.innerHTML = filas;
@@ -647,12 +802,14 @@
         const equipo = [...new Set(ts.flatMap((t) => t.asignados))];
         const ven = ts.filter(estaVencida).length;
         return `<div class="tarjeta" style="border-top:4px solid ${p.color}">
-          <div class="fila-meta" style="margin-top:0"><span class="etiqueta-estado e-${p.estado === 'activa' ? 'en_progreso' : p.estado === 'finalizada' ? 'completada' : p.estado === 'pausada' ? 'bloqueada' : 'pendiente'}">${esc(NOMBRE_ESTADO_P[p.estado] || p.estado)}</span><span>${esc(p.codigo || '')}</span></div>
+          <div class="fila-meta" style="margin-top:0"><span class="etiqueta-estado e-${p.estado === 'activa' ? 'en_progreso' : p.estado === 'finalizada' ? 'completada' : p.estado === 'pausada' ? 'bloqueada' : 'pendiente'}">${esc(NOMBRE_ESTADO_P[p.estado] || p.estado)}</span><span>${p.fases.length} fases · ${p.categorias.length} categorías · ${p.campos.length} campos</span></div>
           <h3>${esc(p.nombre)}</h3>
           <p class="muted" style="margin-bottom:10px">${esc(p.descripcion || '')}</p>
           <div class="fila-meta"><span>Avance</span><span>${av}%</span></div>${barra(av, p.color)}
           <div class="fila-meta"><span>${fmt(r.ini)} → ${fmt(r.fin)}</span><span>${ts.filter((t) => t.estado === 'completada').length}/${ts.length} tareas${ven ? ` · <span class="vencida">${ven} vencidas</span>` : ''}</span></div>
           <div class="fila-meta"><span>${p.lider ? 'IP: ' + esc(p.lider) : ''}</span><span>${avatares(equipo)}</span></div>
+          ${p.ficha.length ? `<dl class="ficha-p">${p.ficha.map((f) => `<dt>${esc(f.etiqueta)}</dt><dd>${/^https?:\/\//i.test(f.valor) ? `<a href="${esc(f.valor)}" target="_blank" rel="noopener">${esc(f.valor)}</a>` : esc(f.valor) || '—'}</dd>`).join('')}</dl>` : ''}
+          ${p.fases.length ? `<div class="fases-p">${p.fases.map((f) => { const tf = ts.filter((t) => t.faseId === f.id && !t.hito); const a = tf.length ? Math.round(tf.reduce((s2, t) => s2 + t.avance, 0) / tf.length) : 0; return `<div><div class="fila-meta"><span><span class="punto" style="background:${f.color}"></span>${esc(f.nombre)}</span><span>${tf.length ? a + '%' : 'sin tareas'}</span></div>${barra(a, f.color)}</div>`; }).join('')}</div>` : ''}
           <div style="display:flex;gap:6px;margin-top:10px">
             <button class="chico" data-gantt="${p.id}">Ver Gantt</button>
             <button class="chico" data-vertareas="${p.id}">Ver tareas</button>
@@ -663,7 +820,7 @@
       }).join('') || '<div class="tarjeta vacio">Aún no hay investigaciones.</div>'}</div>`;
     $('#nuevoP').onclick = () => editarProyecto();
     $$('[data-gantt]', v).forEach((e) => { e.onclick = () => { gantt.proyecto = e.dataset.gantt; irA('gantt'); }; });
-    $$('[data-vertareas]', v).forEach((e) => { e.onclick = () => { filtros.proyecto = e.dataset.vertareas; filtros.asistente = ''; irA('tareas'); }; });
+    $$('[data-vertareas]', v).forEach((e) => { e.onclick = () => { filtros.proyecto = e.dataset.vertareas; filtros.fase = ''; filtros.categoria = ''; filtros.asistente = ''; irA('tareas'); }; });
     $$('[data-nuevat]', v).forEach((e) => { e.onclick = () => editarTarea(null, { proyectoId: e.dataset.nuevat }); });
     $$('[data-editp]', v).forEach((e) => { e.onclick = () => editarProyecto(e.dataset.editp); });
   }
