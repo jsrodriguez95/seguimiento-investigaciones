@@ -37,7 +37,8 @@
   let sha = null;            // sha del archivo en GitHub cuando se cargó
   let sucio = false;         // hay cambios sin guardar
   let vista = (location.hash || '#panel').slice(1);
-  const filtros = { proyecto: '', asistente: '', estado: '', hito: '', categoria: '', texto: '', modo: 'tabla', ocultarCompletadas: false };
+  const filtros = { proyecto: '', asistente: '', estado: '', hito: '', categoria: '', texto: '', modo: 'tabla', ocultarCompletadas: false, semana: false };
+  const panelVista = { semana: false }; // lista de completadas en el panel
   const actual = { proyecto: '', sub: 'resumen' }; // proyecto abierto y su sección
   const gantt = { proyecto: '', asistente: '', escala: 'semana', colorPor: 'hito' };
 
@@ -702,8 +703,10 @@
         <div class="tarjeta kpi"><div class="valor">${abiertas.length}</div><div class="etiqueta">Tareas abiertas</div></div>
         <div class="tarjeta kpi"><div class="valor ${vencidas.length ? 'vencida' : ''}">${vencidas.length}</div><div class="etiqueta">Tareas vencidas</div></div>
         <div class="tarjeta kpi"><div class="valor">${bloqueadas.length}</div><div class="etiqueta">Bloqueadas</div></div>
-        <div class="tarjeta kpi"><div class="valor">${completadasSemana}</div><div class="etiqueta">Completadas últimos 7 días</div></div>
+        <button class="tarjeta kpi kpi-boton ${panelVista.semana ? 'kpi-activo' : ''}" id="kSemana" title="Ver las tareas completadas en los últimos 7 días"><div class="valor">${completadasSemana}</div><div class="etiqueta">Completadas últimos 7 días ${panelVista.semana ? '▲' : '▼'}</div></button>
       </div>
+      ${panelVista.semana ? `<div class="tarjeta" style="margin-bottom:14px"><h3>Completadas en los últimos 7 días</h3><ul class="lista-simple">${datos.tareas.filter((t) => t.completadaEl && t.completadaEl >= hace7).sort((a, b) => b.completadaEl.localeCompare(a.completadaEl))
+        .map((t) => { const p = proyecto(t.proyectoId) || {}; return `<li data-tarea="${t.id}"><span style="color:var(--ok)">✓</span><span style="flex:1">${esc(t.titulo)} <span class="muted">· ${esc(p.nombre || '')}</span></span>${avatares(t.asignados)}<span class="muted" style="min-width:70px;text-align:right">${fmtCorto(t.completadaEl)}</span></li>`; }).join('') || '<p class="muted">No se completaron tareas en los últimos 7 días.</p>'}</ul></div>` : ''}
       <div class="grid">
         <div class="tarjeta"><h3>Avance por proyecto</h3>
           ${activas.map((p) => { const av = avanceProyecto(p.id); const r = rangoProyecto(p.id); return `<div style="margin-bottom:14px;cursor:pointer" data-proy="${p.id}">
@@ -716,6 +719,7 @@
       </div>`;
     enlazarComunes(v);
     $('#panelProy').onchange = (e) => { if (e.target.value) abrirProyecto(e.target.value); };
+    $('#kSemana').onclick = () => { panelVista.semana = !panelVista.semana; render(); };
   }
 
   function enlazarComunes(v) {
@@ -730,7 +734,7 @@
       (!filtros.proyecto || t.proyectoId === filtros.proyecto) &&
       (!filtros.asistente || (filtros.asistente === '_ninguno' ? !t.asignados.length : t.asignados.includes(filtros.asistente))) &&
       (!filtros.estado || (filtros.estado === '_vencidas' ? estaVencida(t) : t.estado === filtros.estado)) &&
-      (!filtros.ocultarCompletadas || t.estado !== 'completada') &&
+      (filtros.semana ? (t.estado === 'completada' && t.completadaEl && t.completadaEl >= sumar(hoyISO(), -7)) : (!filtros.ocultarCompletadas || t.estado !== 'completada')) &&
       (!filtros.proyecto || !filtros.hito || (filtros.hito === '_ninguna' ? !t.hitoId : t.hitoId === filtros.hito)) &&
       (!filtros.proyecto || !filtros.categoria || t.categoriaId === filtros.categoria) &&
       (!q || (t.titulo + ' ' + t.descripcion + ' ' + Object.values(t.valores).join(' ')).toLowerCase().includes(q))
@@ -753,7 +757,8 @@
       <div class="barra">
         ${barraFiltros(`${filtrosP}<div class="campo"><label>Estado</label><select id="fEst">${opciones([...ESTADOS, ['_vencidas', 'Vencidas']], filtros.estado, 'Todos')}</select></div>
         <div class="campo"><label>Buscar</label><input id="fTxt" value="${esc(filtros.texto)}" placeholder="Título o descripción"></div>
-        <div class="casillas"><label><input type="checkbox" id="fOcultar" ${filtros.ocultarCompletadas ? 'checked' : ''}>Ocultar completadas</label></div>`)}
+        <div class="casillas"><label><input type="checkbox" id="fOcultar" ${filtros.ocultarCompletadas ? 'checked' : ''} ${filtros.semana ? 'disabled' : ''}>Ocultar completadas</label></div>
+        <button id="fSemana" class="${filtros.semana ? 'primario' : ''}" title="Muestra solo las tareas completadas en los últimos 7 días">✓ Completadas últimos 7 días</button>`)}
         <span class="espacio"></span>
         <div class="casillas"><button id="mTabla" class="${filtros.modo === 'tabla' ? 'primario' : ''}">Lista</button><button id="mTablero" class="${filtros.modo === 'tablero' ? 'primario' : ''}">Tablero</button></div>
         <button class="primario" id="nuevaT">+ Nueva tarea</button>
@@ -797,6 +802,7 @@
     if ($('#fCat')) $('#fCat').onchange = (e) => { filtros.categoria = e.target.value; render(); };
     $('#fEst').onchange = (e) => { filtros.estado = e.target.value; render(); };
     $('#fOcultar').onchange = (e) => { filtros.ocultarCompletadas = e.target.checked; render(); };
+    $('#fSemana').onclick = () => { filtros.semana = !filtros.semana; render(); };
     $('#fTxt').oninput = (e) => { filtros.texto = e.target.value; clearTimeout(vistaTareas._t); vistaTareas._t = setTimeout(() => { render(); const i = $('#fTxt'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
     $('#mTabla').onclick = () => { filtros.modo = 'tabla'; render(); };
     $('#mTablero').onclick = () => { filtros.modo = 'tablero'; render(); };

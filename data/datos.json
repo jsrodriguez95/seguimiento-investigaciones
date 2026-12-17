@@ -143,6 +143,29 @@
   ],
   "tareas": [
     {
+      "id": "t-8",
+      "proyectoId": "p-ejemplo1",
+      "titulo": "Definir pregunta de investigación",
+      "descripcion": "",
+      "asignados": [
+        "a-ana",
+        "a-luis"
+      ],
+      "inicio": "2026-12-01",
+      "fin": "2026-12-11",
+      "avance": 100,
+      "estado": "completada",
+      "completadaEl": "2026-12-12",
+      "prioridad": "media",
+      "dependencias": [],
+      "comentarios": [],
+      "valores": {
+        "cf-horas": 12
+      },
+      "hitoId": "h-etica",
+      "categoriaId": "c-doc"
+    },
+    {
       "id": "t-1",
       "proyectoId": "p-ejemplo1",
       "titulo": "Revisión de literatura",

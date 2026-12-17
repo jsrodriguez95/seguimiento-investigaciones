@@ -205,3 +205,7 @@ dialog.ancho { width: min(900px, 96vw); }
 .subtabs button.activa { background: #fff; color: var(--primario); font-weight: 600; box-shadow: var(--sombra); }
 .enlace-p { cursor: pointer; }
 .enlace-p:hover { color: var(--primario); text-decoration: underline; }
+
+.kpi-boton { text-align: left; cursor: pointer; font: inherit; }
+.kpi-boton:hover { border-color: var(--primario) !important; }
+.kpi-activo { border-color: var(--primario) !important; background: var(--primario-claro) !important; }
