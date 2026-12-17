@@ -813,7 +813,7 @@
         const titulo = `Solicitud de acompañamiento: ${g('s_proy')} (${g('s_area')})`;
         const cuerpo = [`Nombre: ${g('s_nombre')}`, `Correo: ${g('s_correo')}`, `Área o dependencia: ${g('s_area')}`, `Proyecto o iniciativa: ${g('s_proy')}`, `Tipo de apoyo: ${g('s_tipo')}`, `Fecha requerida: ${g('s_fecha') || 'Sin definir'}`, `Prioridad: ${g('s_prio')}`, '', 'Necesidad:', g('s_desc')].join('\n');
         const url = destino
-          ? `mailto:${encodeURIComponent(destino)}?subject=${encodeURIComponent(titulo)}&body=${encodeURIComponent(cuerpo)}`
+          ? `mailto:${destino}?subject=${encodeURIComponent(titulo)}&body=${encodeURIComponent(cuerpo)}`
           : `https://github.com/${encodeURIComponent(config.owner || 'jsrodriguez95')}/${encodeURIComponent(config.repo || 'seguimiento-investigaciones')}/issues/new?title=${encodeURIComponent(titulo)}&body=${encodeURIComponent(cuerpo)}`;
         window.open(url, destino ? '_self' : '_blank', 'noopener');
         toast('Solicitud lista para enviar. ¡Gracias!');
