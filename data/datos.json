@@ -68,24 +68,112 @@
   ],
   "proyectos": [
     {
-      "id": "p-jue",
-      "nombre": "Evaluación de impacto Jóvenes a la U/E",
+      "id": "p-juec",
+      "nombre": "Nota de política Jóvenes a la U/E (versión completa)",
       "lider": "",
       "inicio": "",
       "fin": "",
       "estado": "activa",
       "color": "#2457d6",
-      "descripcion": "Evaluación de impacto del programa de becas para educación superior de la Agencia Atenea (Jóvenes a la U 2021-2023 y Jóvenes a la E desde 2024): acceso, calidad de los programas, graduación y mercado laboral formal.",
+      "descripcion": "Nota de política completa con los resultados de la evaluación de impacto de Jóvenes a la U/E: acceso a educación superior, calidad de los programas, graduación y mercado laboral formal.",
       "hitos": [
         {
-          "id": "h-jue-notas",
-          "nombre": "Notas de política entregadas",
+          "id": "h-juec-nota",
+          "nombre": "Nota completa entregada",
           "color": "#2457d6",
+          "fecha": ""
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Entidad",
+          "valor": "Agencia Atenea"
+        },
+        {
+          "etiqueta": "Metodología",
+          "valor": "Regresión discontinua difusa (2SLS), ancho de banda ±10 puntos"
+        },
+        {
+          "etiqueta": "Convocatorias evaluadas",
+          "valor": "JU4 a JE4"
+        },
+        {
+          "etiqueta": "Fuentes",
+          "valor": "Base maestra Atenea (corte 31 may 2026), SNIES, PILA, Saber 11"
+        },
+        {
+          "etiqueta": "Documento",
+          "valor": "JovenesE_NotaDePolitica_vf_ajustada AC2"
+        }
+      ],
+      "categorias": [
+        {
+          "id": "c-juec-doc",
+          "nombre": "Documento",
+          "color": "#1c7ed6"
+        },
+        {
+          "id": "c-juec-datos",
+          "nombre": "Análisis de datos",
+          "color": "#2f9e44"
+        },
+        {
+          "id": "c-juec-gestion",
+          "nombre": "Gestión con Atenea",
+          "color": "#e8590c"
+        }
+      ],
+      "campos": [
+        {
+          "id": "cf-juec-prod",
+          "nombre": "Producto",
+          "tipo": "lista",
+          "opciones": [
+            "Nota de política",
+            "Nota de política corta",
+            "Informe",
+            "Documento técnico de soporte",
+            "Documento de diseño",
+            "Presentación",
+            "Base de datos"
+          ],
+          "enTabla": true
+        },
+        {
+          "id": "cf-juec-ver",
+          "nombre": "Versión",
+          "tipo": "texto",
+          "opciones": [],
+          "enTabla": true
+        },
+        {
+          "id": "cf-juec-link",
+          "nombre": "Enlace al documento",
+          "tipo": "enlace",
+          "opciones": [],
+          "enTabla": false
+        }
+      ]
+    },
+    {
+      "id": "p-juek",
+      "nombre": "Nota de política corta Jóvenes a la U/E",
+      "lider": "",
+      "inicio": "",
+      "fin": "",
+      "estado": "activa",
+      "color": "#1c7ed6",
+      "descripcion": "Versión corta de la nota de política de la evaluación de impacto de Jóvenes a la U/E, con resultados principales y recomendaciones.",
+      "hitos": [
+        {
+          "id": "h-juek-nota",
+          "nombre": "Nota corta entregada",
+          "color": "#1c7ed6",
           "fecha": ""
         },
         {
-          "id": "h-jue-act",
-          "nombre": "Actualización de la evaluación",
+          "id": "h-juek-act",
+          "nombre": "Seguimiento a las recomendaciones",
           "color": "#7e22ce",
           "fecha": ""
         }
@@ -106,28 +194,32 @@
         {
           "etiqueta": "Fuentes",
           "valor": "Base maestra Atenea (corte 31 may 2026), SNIES, PILA, Saber 11"
+        },
+        {
+          "etiqueta": "Documento",
+          "valor": "JovenesUE_NotaDePolitica_corta_v4"
         }
       ],
       "categorias": [
         {
-          "id": "c-jue-doc",
+          "id": "c-juek-doc",
           "nombre": "Documento",
           "color": "#1c7ed6"
         },
         {
-          "id": "c-jue-datos",
+          "id": "c-juek-datos",
           "nombre": "Análisis de datos",
           "color": "#2f9e44"
         },
         {
-          "id": "c-jue-gestion",
+          "id": "c-juek-gestion",
           "nombre": "Gestión con Atenea",
           "color": "#e8590c"
         }
       ],
       "campos": [
         {
-          "id": "cf-jue-prod",
+          "id": "cf-juek-prod",
           "nombre": "Producto",
           "tipo": "lista",
           "opciones": [
@@ -142,14 +234,14 @@
           "enTabla": true
         },
         {
-          "id": "cf-jue-ver",
+          "id": "cf-juek-ver",
           "nombre": "Versión",
           "tipo": "texto",
           "opciones": [],
           "enTabla": true
         },
         {
-          "id": "cf-jue-link",
+          "id": "cf-juek-link",
           "nombre": "Enlace al documento",
           "tipo": "enlace",
           "opciones": [],
@@ -158,23 +250,103 @@
       ]
     },
     {
-      "id": "p-tc",
-      "nombre": "Evaluación de impacto Talento Capital (antes Todos a la U)",
+      "id": "p-tcinf",
+      "nombre": "Informe de evaluación Todos a la U / Talento Capital",
       "lider": "",
       "inicio": "",
       "fin": "",
       "estado": "activa",
       "color": "#0f9d8a",
-      "descripcion": "Evaluación de impacto del programa de cursos cortos de la Agencia Atenea sobre el acceso a educación superior y el mercado laboral formal.",
+      "descripcion": "Informe de la evaluación de impacto de Todos a la U (hoy Talento Capital Formación): descripción del programa, revisión de literatura, bases de datos y metodología.",
       "hitos": [
         {
-          "id": "h-tc-docs",
-          "nombre": "Informe y nota de política entregados",
+          "id": "h-tcinf-doc",
+          "nombre": "Informe entregado",
           "color": "#0f9d8a",
+          "fecha": ""
+        }
+      ],
+      "ficha": [
+        {
+          "etiqueta": "Entidad",
+          "valor": "Agencia Atenea"
+        },
+        {
+          "etiqueta": "Fuentes",
+          "valor": "Bases de inscritos (TALAU únicos) y beneficiarios del programa, Saber 11, SNIES, PILA"
+        },
+        {
+          "etiqueta": "Documento",
+          "valor": "Informe evaluación Todos a la U-TC"
+        }
+      ],
+      "categorias": [
+        {
+          "id": "c-tcinf-doc",
+          "nombre": "Documento",
+          "color": "#1c7ed6"
+        },
+        {
+          "id": "c-tcinf-datos",
+          "nombre": "Análisis de datos",
+          "color": "#2f9e44"
+        },
+        {
+          "id": "c-tcinf-gestion",
+          "nombre": "Gestión con Atenea",
+          "color": "#e8590c"
+        }
+      ],
+      "campos": [
+        {
+          "id": "cf-tcinf-prod",
+          "nombre": "Producto",
+          "tipo": "lista",
+          "opciones": [
+            "Nota de política",
+            "Nota de política corta",
+            "Informe",
+            "Documento técnico de soporte",
+            "Documento de diseño",
+            "Presentación",
+            "Base de datos"
+          ],
+          "enTabla": true
+        },
+        {
+          "id": "cf-tcinf-ver",
+          "nombre": "Versión",
+          "tipo": "texto",
+          "opciones": [],
+          "enTabla": true
+        },
+        {
+          "id": "cf-tcinf-link",
+          "nombre": "Enlace al documento",
+          "tipo": "enlace",
+          "opciones": [],
+          "enTabla": false
+        }
+      ]
+    },
+    {
+      "id": "p-tcnota",
+      "nombre": "Nota de política Talento Capital",
+      "lider": "",
+      "inicio": "",
+      "fin": "",
+      "estado": "activa",
+      "color": "#2f9e44",
+      "descripcion": "Nota de política de la evaluación de impacto de Talento Capital Formación sobre el acceso a educación superior y el mercado laboral formal.",
+      "hitos": [
+        {
+          "id": "h-tcnota-doc",
+          "nombre": "Nota de política entregada",
+          "color": "#2f9e44",
           "fecha": ""
         },
         {
-          "id": "h-tc-rob",
+          "id": "h-tcnota-rob",
           "nombre": "Robustez de resultados laborales",
           "color": "#d9480f",
           "fecha": ""
@@ -191,29 +363,33 @@
         },
         {
           "etiqueta": "Fuentes",
-          "valor": "Bases de inscritos y beneficiarios del programa, Saber 11, SNIES (2023-2 a 2024-2), PILA trimestral"
+          "valor": "Saber 11, SNIES (2023-2 a 2024-2), PILA trimestral"
+        },
+        {
+          "etiqueta": "Documento",
+          "valor": "TalentoCapital_NotadePolitica_ajustada_V4"
         }
       ],
       "categorias": [
         {
-          "id": "c-tc-doc",
+          "id": "c-tcnota-doc",
           "nombre": "Documento",
           "color": "#1c7ed6"
         },
         {
-          "id": "c-tc-datos",
+          "id": "c-tcnota-datos",
           "nombre": "Análisis de datos",
           "color": "#2f9e44"
         },
         {
-          "id": "c-tc-gestion",
+          "id": "c-tcnota-gestion",
           "nombre": "Gestión con Atenea",
           "color": "#e8590c"
         }
       ],
       "campos": [
         {
-          "id": "cf-tc-prod",
+          "id": "cf-tcnota-prod",
           "nombre": "Producto",
           "tipo": "lista",
           "opciones": [
@@ -228,14 +404,14 @@
           "enTabla": true
         },
         {
-          "id": "cf-tc-ver",
+          "id": "cf-tcnota-ver",
           "nombre": "Versión",
           "tipo": "texto",
           "opciones": [],
           "enTabla": true
         },
         {
-          "id": "cf-tc-link",
+          "id": "cf-tcnota-link",
           "nombre": "Enlace al documento",
           "tipo": "enlace",
           "opciones": [],
@@ -245,7 +421,7 @@
     },
     {
       "id": "p-fest",
-      "nombre": "Evaluación de impacto FEST Atenea",
+      "nombre": "Nota de política FEST Atenea",
       "lider": "",
       "inicio": "",
       "fin": "",
@@ -492,8 +668,8 @@
   ],
   "tareas": [
     {
-      "id": "t-jue-1",
-      "proyectoId": "p-jue",
+      "id": "t-juec-1",
+      "proyectoId": "p-juec",
       "titulo": "Nota de política (versión completa)",
       "descripcion": "",
       "asignados": [
@@ -509,15 +685,15 @@
       "dependencias": [],
       "comentarios": [],
       "valores": {
-        "cf-jue-prod": "Nota de política",
-        "cf-jue-ver": "vf ajustada AC2"
+        "cf-juec-prod": "Nota de política",
+        "cf-juec-ver": "vf ajustada AC2"
       },
-      "hitoId": "h-jue-notas",
-      "categoriaId": "c-jue-doc"
+      "hitoId": "h-juec-nota",
+      "categoriaId": "c-juec-doc"
     },
     {
-      "id": "t-jue-2",
-      "proyectoId": "p-jue",
+      "id": "t-juek-1",
+      "proyectoId": "p-juek",
       "titulo": "Nota de política corta",
       "descripcion": "",
       "asignados": [
@@ -533,17 +709,17 @@
       "dependencias": [],
       "comentarios": [],
       "valores": {
-        "cf-jue-prod": "Nota de política corta",
-        "cf-jue-ver": "v4"
+        "cf-juek-prod": "Nota de política corta",
+        "cf-juek-ver": "v4"
       },
-      "hitoId": "h-jue-notas",
-      "categoriaId": "c-jue-doc"
+      "hitoId": "h-juek-nota",
+      "categoriaId": "c-juek-doc"
     },
     {
-      "id": "t-jue-3",
-      "proyectoId": "p-jue",
+      "id": "t-juek-2",
+      "proyectoId": "p-juek",
       "titulo": "Incluir la permanencia en la próxima evaluación",
-      "descripcion": "Recomendación de la nota corta: la permanencia es un objetivo central del programa y esta evaluación no la midió.",
+      "descripcion": "Recomendación de la nota: la permanencia es un objetivo central del programa y esta evaluación no la midió.",
       "asignados": [],
       "inicio": "",
       "fin": "",
@@ -553,12 +729,12 @@
       "dependencias": [],
       "comentarios": [],
       "valores": {},
-      "hitoId": "h-jue-act",
-      "categoriaId": "c-jue-datos"
+      "hitoId": "h-juek-act",
+      "categoriaId": "c-juek-datos"
     },
     {
-      "id": "t-jue-4",
-      "proyectoId": "p-jue",
+      "id": "t-juek-3",
+      "proyectoId": "p-juek",
       "titulo": "Repetir análisis de graduación, empleo y salario cuando las cohortes universitarias se gradúen",
       "descripcion": "",
       "asignados": [],
@@ -570,12 +746,12 @@
       "dependencias": [],
       "comentarios": [],
       "valores": {},
-      "hitoId": "h-jue-act",
-      "categoriaId": "c-jue-datos"
+      "hitoId": "h-juek-act",
+      "categoriaId": "c-juek-datos"
     },
     {
-      "id": "t-jue-5",
-      "proyectoId": "p-jue",
+      "id": "t-juek-4",
+      "proyectoId": "p-juek",
       "titulo": "Pedir a Atenea conservar el puntaje de asignación de cada convocatoria",
       "descripcion": "Sin ese puntaje no fue posible evaluar JU1 a JU3.",
       "asignados": [],
@@ -587,12 +763,12 @@
       "dependencias": [],
       "comentarios": [],
       "valores": {},
-      "hitoId": "h-jue-act",
-      "categoriaId": "c-jue-gestion"
+      "hitoId": "h-juek-act",
+      "categoriaId": "c-juek-gestion"
     },
     {
-      "id": "t-tc-1",
-      "proyectoId": "p-tc",
+      "id": "t-tcinf-1",
+      "proyectoId": "p-tcinf",
       "titulo": "Informe de evaluación de impacto",
       "descripcion": "",
       "asignados": [],
@@ -604,14 +780,14 @@
       "dependencias": [],
       "comentarios": [],
       "valores": {
-        "cf-tc-prod": "Informe"
+        "cf-tcinf-prod": "Informe"
       },
-      "hitoId": "h-tc-docs",
-      "categoriaId": "c-tc-doc"
+      "hitoId": "h-tcinf-doc",
+      "categoriaId": "c-tcinf-doc"
     },
     {
-      "id": "t-tc-2",
-      "proyectoId": "p-tc",
+      "id": "t-tcnota-1",
+      "proyectoId": "p-tcnota",
       "titulo": "Nota de política",
       "descripcion": "",
       "asignados": [
@@ -628,15 +804,15 @@
       "dependencias": [],
       "comentarios": [],
       "valores": {
-        "cf-tc-prod": "Nota de política",
-        "cf-tc-ver": "V4 ajustada"
+        "cf-tcnota-prod": "Nota de política",
+        "cf-tcnota-ver": "V4 ajustada"
       },
-      "hitoId": "h-tc-docs",
-      "categoriaId": "c-tc-doc"
+      "hitoId": "h-tcnota-doc",
+      "categoriaId": "c-tcnota-doc"
     },
     {
-      "id": "t-tc-3",
-      "proyectoId": "p-tc",
+      "id": "t-tcnota-2",
+      "proyectoId": "p-tcnota",
       "titulo": "Revisar el supuesto de tendencias paralelas en empleo formal",
       "descripcion": "La nota señala que antes del programa los beneficiarios tenían menor probabilidad de empleo formal, por lo que el supuesto no se cumple para esa variable.",
       "asignados": [],
@@ -648,12 +824,12 @@
       "dependencias": [],
       "comentarios": [],
       "valores": {},
-      "hitoId": "h-tc-rob",
-      "categoriaId": "c-tc-datos"
+      "hitoId": "h-tcnota-rob",
+      "categoriaId": "c-tcnota-datos"
     },
     {
-      "id": "t-tc-4",
-      "proyectoId": "p-tc",
+      "id": "t-tcnota-3",
+      "proyectoId": "p-tcnota",
       "titulo": "Ampliar el cruce con Saber 11 (hoy solo 34% de los inscritos)",
       "descripcion": "",
       "asignados": [],
@@ -665,8 +841,8 @@
       "dependencias": [],
       "comentarios": [],
       "valores": {},
-      "hitoId": "h-tc-rob",
-      "categoriaId": "c-tc-datos"
+      "hitoId": "h-tcnota-rob",
+      "categoriaId": "c-tcnota-datos"
     },
     {
       "id": "t-fest-1",
