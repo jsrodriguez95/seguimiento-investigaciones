@@ -22,7 +22,7 @@
   const PRIORIDADES = [['baja', 'Baja'], ['media', 'Media'], ['alta', 'Alta']];
   const TIPOS_PROYECTO = [['nota', 'Nota de política'], ['evaluacion', 'Evaluación'], ['dts', 'Documento Técnico de Soporte (DTS)'], ['diagnostico', 'Diagnóstico']];
   const NOMBRE_TIPO = Object.fromEntries(TIPOS_PROYECTO);
-  const COLOR_TIPO = { nota: '#B40023', evaluacion: '#0B6E99', dts: '#E06A1B', diagnostico: '#1A396A' };
+  const COLOR_TIPO = { nota: '#99059D', evaluacion: '#28277D', dts: '#C800C8', diagnostico: '#1A5182' };
   const chipTipo = (p) => (p.tipo ? `<span class="chip" style="--c:${COLOR_TIPO[p.tipo] || '#868e96'}">${esc(NOMBRE_TIPO[p.tipo] || p.tipo)}</span>` : '<span class="chip" style="--c:#868e96">Sin tipo</span>');
   // Lista de proyectos para un <select>, agrupada por tipo
   const opcionesProyectos = (sel, vacio) => (vacio !== undefined ? `<option value="">${esc(vacio)}</option>` : '') +
@@ -31,7 +31,7 @@
       return ps.length ? `<optgroup label="${esc(n)}">${ps.map((p) => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(p.nombre)}</option>`).join('')}</optgroup>` : '';
     }).join('');
   let filtroTipo = '';
-  const COLORES = ['#0B4A6F', '#B40023', '#E06A1B', '#0B8A9A', '#1A396A', '#0f9d8a', '#d9480f', '#7e22ce', '#c2255c', '#2f9e44', '#e8590c', '#1c7ed6', '#5f3dc4', '#868e96'];
+  const COLORES = ['#28277D', '#99059D', '#C800C8', '#1A5182', '#5B4BA8', '#0f9d8a', '#d9480f', '#7e22ce', '#c2255c', '#2f9e44', '#e8590c', '#1c7ed6', '#5f3dc4', '#868e96'];
   const LS_CONFIG = 'si-config';
   const LS_BORRADOR = 'si-borrador';
   const NOMBRE_ESTADO = Object.fromEntries(ESTADOS);
@@ -49,7 +49,7 @@
   let sucio = false;         // hay cambios sin guardar
   let vista = (location.hash || '#panel').slice(1);
   const filtros = { proyecto: '', asistente: '', estado: '', hito: '', categoria: '', texto: '', modo: 'tabla', ocultarCompletadas: false, semana: false };
-  const panelVista = { semana: false }; // lista de completadas en el panel
+  const panelVista = { semana: false, avance: '' }; // lista de completadas en el panel
   const actual = { proyecto: '', sub: 'resumen' }; // proyecto abierto y su sección
   const gantt = { proyecto: '', asistente: '', escala: 'semana', colorPor: 'hito' };
 
@@ -732,44 +732,93 @@
     $$('[data-asis]', v).forEach((e) => { e.onclick = () => abrirProyecto(p.id, 'tareas', { asistente: e.dataset.asis, hito: '', categoria: '' }); });
   }
 
+  const terminado = (p) => p.estado === 'finalizada' || (tareasDe(p.id).length > 0 && tareasDe(p.id).every((t) => t.estado === 'completada'));
+  const enCurso = (p) => !terminado(p) && p.estado !== 'cancelada';
+
   function vistaPanel(v) {
     const hoy = hoyISO(), hace7 = sumar(hoy, -7);
-    const abiertas = datos.tareas.filter((t) => t.estado !== 'completada');
-    const vencidas = abiertas.filter(estaVencida).sort(porFin);
-    const bloqueadas = abiertas.filter((t) => t.estado === 'bloqueada');
     const completadasSemana = datos.tareas.filter((t) => t.completadaEl && t.completadaEl >= hace7).length;
-    const activas = datos.proyectos.filter((p) => p.estado === 'activa' || p.estado === 'planeacion');
+    const todos = datos.proyectos.filter((p) => p.estado !== 'cancelada');
+    const nTerm = todos.filter(terminado).length, nCurso = todos.filter(enCurso).length;
 
     if (!datos.proyectos.length) {
       v.innerHTML = `<div class="tarjeta vacio"><h2>Aún no hay proyectos</h2><p>Empieza creando tu primer proyecto y agrega a tu equipo.</p><button class="primario" id="crearP">Crear proyecto</button></div>`;
       $('#crearP').onclick = () => editarProyecto(); return;
     }
+    const f = panelVista.avance || '';
+    const visibles = todos.filter((p) => !f || (f === 'terminados' ? terminado(p) : enCurso(p)))
+      .sort((a, b) => (terminado(a) - terminado(b)) || (TIPOS_PROYECTO.findIndex((x) => x[0] === a.tipo) - TIPOS_PROYECTO.findIndex((x) => x[0] === b.tipo)));
 
-    const selector = `<div class="barra panel-selector"><div class="campo"><label>Abrir un proyecto</label><select id="panelProy">${opcionesProyectos('', 'Elige un proyecto…')}</select></div></div>`;
-
-    v.innerHTML = selector + `
+    v.innerHTML = `
+      <section class="hero">
+        <div class="hero-texto">
+          <p class="hero-kicker">Agencia Atenea · Equipo de investigación</p>
+          <h2 class="hero-titulo">Avance de <span>nuestros proyectos</span></h2>
+          <p class="hero-sub">Notas de política, evaluaciones, documentos técnicos de soporte y diagnósticos que el equipo lidera para la Agencia.</p>
+        </div>
+        <div class="hero-accion">
+          <button class="btn-magenta" id="btnSolicitar">Solicitar acompañamiento del equipo</button>
+          <p>¿Tu área necesita apoyo de investigación en un proyecto? Cuéntanos.</p>
+        </div>
+      </section>
       <div class="kpis">
-        <div class="tarjeta kpi"><div class="valor">${activas.length}</div><div class="etiqueta">Proyectos en curso</div></div>
-        <div class="tarjeta kpi"><div class="valor">${abiertas.length}</div><div class="etiqueta">Tareas abiertas</div></div>
-        <div class="tarjeta kpi"><div class="valor ${vencidas.length ? 'vencida' : ''}">${vencidas.length}</div><div class="etiqueta">Tareas vencidas</div></div>
-        <div class="tarjeta kpi"><div class="valor">${bloqueadas.length}</div><div class="etiqueta">Bloqueadas</div></div>
-        <button class="tarjeta kpi kpi-boton ${panelVista.semana ? 'kpi-activo' : ''}" id="kSemana" title="Ver las tareas completadas en los últimos 7 días"><div class="valor">${completadasSemana}</div><div class="etiqueta">Completadas últimos 7 días ${panelVista.semana ? '▲' : '▼'}</div></button>
+        <div class="tarjeta kpi"><div class="valor">${todos.length}</div><div class="etiqueta">Proyectos</div></div>
+        <div class="tarjeta kpi"><div class="valor">${nCurso}</div><div class="etiqueta">En curso</div></div>
+        <div class="tarjeta kpi"><div class="valor">${nTerm}</div><div class="etiqueta">Terminados</div></div>
+        <button class="tarjeta kpi kpi-boton ${panelVista.semana ? 'kpi-activo' : ''}" id="kSemana" title="Ver las tareas completadas en los últimos 7 días"><div class="valor">${completadasSemana}</div><div class="etiqueta">Tareas completadas últimos 7 días ${panelVista.semana ? '▲' : '▼'}</div></button>
       </div>
       ${panelVista.semana ? `<div class="tarjeta" style="margin-bottom:14px"><h3>Completadas en los últimos 7 días</h3><ul class="lista-simple">${datos.tareas.filter((t) => t.completadaEl && t.completadaEl >= hace7).sort((a, b) => b.completadaEl.localeCompare(a.completadaEl))
-        .map((t) => { const p = proyecto(t.proyectoId) || {}; return `<li data-tarea="${t.id}"><span style="color:var(--ok)">✓</span><span style="flex:1">${esc(t.titulo)} <span class="muted">· ${esc(p.nombre || '')}</span></span>${avatares(t.asignados)}<span class="muted" style="min-width:70px;text-align:right">${fmtCorto(t.completadaEl)}</span></li>`; }).join('') || '<p class="muted">No se completaron tareas en los últimos 7 días.</p>'}</ul></div>` : ''}
-      <div class="grid">
-        <div class="tarjeta"><h3>Avance por proyecto</h3>
-          ${activas.map((p) => { const av = avanceProyecto(p.id); const r = rangoProyecto(p.id); return `<div style="margin-bottom:14px;cursor:pointer" data-proy="${p.id}">
-            <div class="fila-meta"><span style="color:var(--texto);font-weight:600"><span class="punto" style="background:${p.color}"></span>${esc(p.nombre)} ${chipTipo(p)}</span><span>${av}%</span></div>
-            ${barra(av, p.color)}<div class="fila-meta"><span>${fmt(r.ini)} → ${fmt(r.fin)}</span><span>${tareasDe(p.id).filter((t) => t.estado !== 'completada').length} abiertas</span></div></div>`; }).join('') || '<p class="muted">No hay proyectos activos.</p>'}
-        </div>
-        <div class="tarjeta"><h3>Próximos hitos</h3><ul class="lista-simple">${activas.flatMap((p) => p.hitos.map((h) => ({ p, h, e: estadoHito(p, h) }))).filter((x) => x.h.fecha && !x.e.cumplido).sort((a, b) => a.h.fecha.localeCompare(b.h.fecha)).slice(0, 8)
-          .map(({ p, h, e }) => `<li data-proy="${p.id}"><span style="color:${h.color}">◆</span><span style="flex:1">${esc(h.nombre)} <span class="muted">· ${esc(p.nombre)}</span></span><span class="${e.vencido ? 'vencida' : 'muted'}">${fmtCorto(h.fecha)}</span></li>`).join('') || '<p class="muted">No hay hitos pendientes.</p>'}</ul></div>
-        <div class="tarjeta"><h3>Vencidas</h3><ul class="lista-simple">${vencidas.map(filaTareaLista).join('') || '<p class="muted">Nada vencido 🎉</p>'}</ul></div>
-      </div>`;
+        .map((t) => { const p = proyecto(t.proyectoId) || {}; return `<li data-proy="${p.id}"><span style="color:var(--ok)">✓</span><span style="flex:1">${esc(t.titulo)} <span class="muted">· ${esc(p.nombre || '')}</span></span><span class="muted" style="min-width:70px;text-align:right">${fmtCorto(t.completadaEl)}</span></li>`; }).join('') || '<p class="muted">No se completaron tareas en los últimos 7 días.</p>'}</ul></div>` : ''}
+      <div class="barra panel-barra">
+        <div class="filtro-tipo filtro-avance">${[['', 'Todos', todos.length], ['curso', 'En curso', nCurso], ['terminados', 'Terminados', nTerm]]
+          .map(([k, n, c]) => `<button data-avance="${k}" class="${f === k ? 'activa' : ''}">${n} <span class="n">${c}</span></button>`).join('')}</div>
+        <span class="espacio"></span>
+        <div class="campo"><select id="panelProy">${opcionesProyectos('', 'Abrir un proyecto…')}</select></div>
+      </div>
+      <div class="grid panel-grid">${visibles.map((p) => { const av = avanceProyecto(p.id); const fin = terminado(p); return `
+        <div class="tarjeta proy-pub" style="--c:${p.color}">
+          <div class="fila-meta" style="margin-top:0">${chipTipo(p)}<span class="estado-pub ${fin ? 'fin' : ''}">${fin ? '✓ Terminado' : 'En curso'}</span></div>
+          <h3 class="enlace-p" data-proy="${p.id}">${esc(p.nombre)}</h3>
+          ${p.descripcion ? `<p class="muted desc-pub">${esc(p.descripcion)}</p>` : ''}
+          <div class="fila-meta"><span>Avance</span><strong>${av}%</strong></div>${barra(av, p.color)}
+          ${p.documento ? `<div style="margin-top:10px">${botonDocumento(p, 'chico ancho')}</div>` : ''}
+        </div>`; }).join('') || '<p class="muted">No hay proyectos en este grupo.</p>'}</div>`;
     enlazarComunes(v);
     $('#panelProy').onchange = (e) => { if (e.target.value) abrirProyecto(e.target.value); };
     $('#kSemana').onclick = () => { panelVista.semana = !panelVista.semana; render(); };
+    $$('[data-avance]', v).forEach((b) => { b.onclick = () => { panelVista.avance = b.dataset.avance; render(); }; });
+    $('#btnSolicitar').onclick = solicitarAcompanamiento;
+  }
+
+  // Solicitud de acompañamiento: no requiere token. Se envía por correo (si está configurado) o como "issue" del repositorio.
+  const TIPOS_APOYO = ['Diseño de evaluación', 'Análisis de datos', 'Nota de política o documento técnico', 'Revisión de un documento', 'Diagnóstico', 'Otro'];
+  function solicitarAcompanamiento() {
+    const destino = config.correoSolicitudes;
+    abrirModal({
+      titulo: 'Solicitar acompañamiento del equipo de investigación',
+      textoAceptar: destino ? 'Enviar por correo' : 'Enviar solicitud',
+      cuerpo: [
+        `<p class="ayuda completo" style="margin:0">Completa los datos y el equipo de investigación revisará tu solicitud. ${destino ? 'Se abrirá tu correo con el mensaje listo para enviar.' : 'Se abrirá GitHub con la solicitud lista para enviar (necesitas una cuenta de GitHub).'}</p>`,
+        campo('Tu nombre', '<input name="s_nombre" required>'),
+        campo('Correo institucional', '<input type="email" name="s_correo" required>'),
+        campo('Área o dependencia', '<input name="s_area" required>'),
+        campo('Tipo de apoyo', `<select name="s_tipo">${TIPOS_APOYO.map((x) => `<option>${x}</option>`).join('')}</select>`),
+        campo('Nombre del proyecto o iniciativa', '<input name="s_proy" required>', true),
+        campo('¿Qué necesitas del equipo?', '<textarea name="s_desc" required placeholder="Pregunta o necesidad, productos esperados, datos disponibles…"></textarea>', true),
+        campo('Fecha en que lo necesitas', '<input type="date" name="s_fecha">'),
+        campo('Prioridad', '<select name="s_prio"><option>Normal</option><option>Alta</option><option>Urgente</option></select>'),
+      ].join(''),
+      alGuardar: (c) => {
+        const g = (n) => val(c, n);
+        const titulo = `Solicitud de acompañamiento: ${g('s_proy')} (${g('s_area')})`;
+        const cuerpo = [`Nombre: ${g('s_nombre')}`, `Correo: ${g('s_correo')}`, `Área o dependencia: ${g('s_area')}`, `Proyecto o iniciativa: ${g('s_proy')}`, `Tipo de apoyo: ${g('s_tipo')}`, `Fecha requerida: ${g('s_fecha') || 'Sin definir'}`, `Prioridad: ${g('s_prio')}`, '', 'Necesidad:', g('s_desc')].join('\n');
+        const url = destino
+          ? `mailto:${encodeURIComponent(destino)}?subject=${encodeURIComponent(titulo)}&body=${encodeURIComponent(cuerpo)}`
+          : `https://github.com/${encodeURIComponent(config.owner || 'jsrodriguez95')}/${encodeURIComponent(config.repo || 'seguimiento-investigaciones')}/issues/new?title=${encodeURIComponent(titulo)}&body=${encodeURIComponent(cuerpo)}`;
+        window.open(url, destino ? '_self' : '_blank', 'noopener');
+        toast('Solicitud lista para enviar. ¡Gracias!');
+      },
+    });
   }
 
   function enlazarComunes(v) {

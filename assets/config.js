@@ -7,4 +7,7 @@ window.SI_CONFIG = {
   // repo: 'seguimiento-investigaciones',
   // branch: 'main',
   // ruta: 'data/datos.json',
+  // Correo que recibe las solicitudes de acompañamiento. Si se deja vacío,
+  // las solicitudes se envían como "issues" del repositorio en GitHub.
+  correoSolicitudes: '',
 };
