@@ -39,7 +39,7 @@
   let vista = (location.hash || '#panel').slice(1);
   const filtros = { proyecto: '', asistente: '', estado: '', fase: '', categoria: '', texto: '', modo: 'tabla', ocultarCompletadas: false };
   const panel = { proyecto: '' };
-  const gantt = { proyecto: '', asistente: '', escala: 'semana', colorPor: 'proyecto' };
+  const gantt = { proyecto: '', asistente: '', escala: 'semana', colorPor: 'fase' };
 
   const config = Object.assign(
     { owner: '', repo: '', branch: 'main', ruta: 'data/datos.json', token: '', usuario: '' },
@@ -779,15 +779,17 @@
   function vistaGantt(v) {
     const escalas = { dia: 34, semana: 16, mes: 5 };
     const dw = escalas[gantt.escala];
-    const proys = datos.proyectos.filter((p) => !gantt.proyecto || p.id === gantt.proyecto);
+    // Solo se muestra el Gantt de un proyecto a la vez
+    if (!proyecto(gantt.proyecto)) gantt.proyecto = (proyecto(panel.proyecto) || datos.proyectos[0] || {}).id || '';
+    const proys = datos.proyectos.filter((p) => p.id === gantt.proyecto);
     const filtraT = (t) => !gantt.asistente || t.asignados.includes(gantt.asistente);
 
     v.innerHTML = `
       <div class="barra">
-        <div class="campo"><label>Proyecto</label><select id="gProy">${opciones(datos.proyectos.map((p) => [p.id, p.nombre]), gantt.proyecto, 'Todas')}</select></div>
+        <div class="campo"><label>Proyecto</label><select id="gProy" class="sel-proyecto">${opciones(datos.proyectos.map((p) => [p.id, p.nombre]), gantt.proyecto)}</select></div>
         <div class="campo"><label>Asignada a</label><select id="gAsis">${opciones(datos.asistentes.map((a) => [a.id, a.nombre]), gantt.asistente, 'Todos')}</select></div>
         <div class="campo"><label>Escala</label><select id="gEsc">${opciones([['dia', 'Días'], ['semana', 'Semanas'], ['mes', 'Meses']], gantt.escala)}</select></div>
-        <div class="campo"><label>Color de barras</label><select id="gColor">${opciones([['proyecto', 'Por proyecto'], ['asistente', 'Por asistente'], ['estado', 'Por estado'], ['categoria', 'Por categoría'], ['fase', 'Por fase']], gantt.colorPor)}</select></div>
+        <div class="campo"><label>Color de barras</label><select id="gColor">${opciones([['fase', 'Por fase'], ['categoria', 'Por categoría'], ['asistente', 'Por asistente'], ['estado', 'Por estado']], gantt.colorPor)}</select></div>
         <span class="espacio"></span>
         <button id="gHoy">Ir a hoy</button>
         <button class="primario" id="gNueva">+ Nueva tarea</button>
@@ -840,8 +842,8 @@
 
     const colorDe = (t, p) => {
       if (gantt.colorPor === 'asistente') { const a = asistente(t.asignados[0]); return a ? a.color : '#9aa1ab'; }
-      if (gantt.colorPor === 'categoria') { const c = categoria(p, t.categoriaId); return c ? c.color : '#9aa1ab'; }
-      if (gantt.colorPor === 'fase') { const f = fase(p, t.faseId); return f ? f.color : '#9aa1ab'; }
+      if (gantt.colorPor === 'categoria') { const c = categoria(p, t.categoriaId); return c ? c.color : p.color; }
+      if (gantt.colorPor === 'fase') { const f = fase(p, t.faseId); return f ? f.color : p.color; }
       if (gantt.colorPor === 'estado') return { pendiente: '#9aa1ab', en_progreso: '#2457d6', en_revision: '#7e22ce', bloqueada: '#d1343a', completada: '#2f9e44' }[t.estado];
       return p.color;
     };
