@@ -192,3 +192,8 @@ dialog.ancho { width: min(900px, 96vw); }
 .conteo-barra span { display: block; height: 100%; border-radius: 99px; }
 .conteo-n { text-align: right; color: var(--muted); }
 .sel-proyecto { min-width: 260px; font-weight: 600; }
+/* Hitos */
+.g-hito-vencido { outline: 2px solid var(--peligro); outline-offset: 2px; }
+.g-barra.tarde-g { outline: 2px solid var(--alerta); outline-offset: 1px; }
+.hito-fila { margin-bottom: 12px; cursor: pointer; border-radius: 8px; }
+.hito-fila:hover { background: #f8faff; }

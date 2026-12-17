@@ -37,29 +37,6 @@
       "estado": "activa",
       "color": "#2457d6",
       "codigo": "",
-      "fases": [
-        {
-          "id": "f-prep",
-          "nombre": "Preparación",
-          "color": "#2457d6",
-          "inicio": "2026-12-01",
-          "fin": "2027-01-22"
-        },
-        {
-          "id": "f-campo",
-          "nombre": "Recolección de datos",
-          "color": "#0f9d8a",
-          "inicio": "",
-          "fin": ""
-        },
-        {
-          "id": "f-anal",
-          "nombre": "Análisis y publicación",
-          "color": "#7e22ce",
-          "inicio": "",
-          "fin": "2027-05-31"
-        }
-      ],
       "categorias": [
         {
           "id": "c-doc",
@@ -119,6 +96,26 @@
           "etiqueta": "Aval ético",
           "valor": "En trámite"
         }
+      ],
+      "hitos": [
+        {
+          "id": "h-etica",
+          "nombre": "Instrumento con aval ético",
+          "color": "#2457d6",
+          "fecha": "2027-01-22"
+        },
+        {
+          "id": "h-datos",
+          "nombre": "Datos recolectados",
+          "color": "#0f9d8a",
+          "fecha": "2027-03-26"
+        },
+        {
+          "id": "h-articulo",
+          "nombre": "Artículo enviado a revista",
+          "color": "#7e22ce",
+          "fecha": "2027-05-31"
+        }
       ]
     },
     {
@@ -131,10 +128,17 @@
       "estado": "planeacion",
       "color": "#c2255c",
       "codigo": "",
-      "fases": [],
       "categorias": [],
       "campos": [],
-      "ficha": []
+      "ficha": [],
+      "hitos": [
+        {
+          "id": "h-protocolo",
+          "nombre": "Protocolo aprobado",
+          "color": "#c2255c",
+          "fecha": "2027-02-26"
+        }
+      ]
     }
   ],
   "tareas": [
@@ -151,7 +155,6 @@
       "avance": 70,
       "estado": "en_progreso",
       "prioridad": "alta",
-      "hito": false,
       "dependencias": [],
       "comentarios": [
         {
@@ -160,12 +163,12 @@
           "texto": "Llevo 38 artículos revisados; falta la base de Scopus."
         }
       ],
-      "faseId": "f-prep",
       "categoriaId": "c-doc",
       "valores": {
         "cf-prod": "Informe",
         "cf-horas": 40
-      }
+      },
+      "hitoId": "h-etica"
     },
     {
       "id": "t-2",
@@ -180,7 +183,6 @@
       "avance": 30,
       "estado": "en_progreso",
       "prioridad": "media",
-      "hito": false,
       "dependencias": [
         "t-1"
       ],
@@ -191,31 +193,30 @@
           "texto": "Primer borrador del cuestionario listo para revisión."
         }
       ],
-      "faseId": "f-prep",
       "categoriaId": "c-doc",
       "valores": {
         "cf-horas": 30
-      }
+      },
+      "hitoId": "h-etica"
     },
     {
       "id": "t-3",
       "proyectoId": "p-ejemplo1",
-      "titulo": "Aprobación del comité de ética",
+      "titulo": "Radicar protocolo en comité de ética",
       "descripcion": "",
       "asignados": [],
-      "inicio": "2027-01-20",
-      "fin": "2027-01-20",
+      "inicio": "2027-01-11",
+      "fin": "2027-01-22",
       "avance": 0,
       "estado": "pendiente",
       "prioridad": "alta",
-      "hito": true,
       "dependencias": [
         "t-2"
       ],
       "comentarios": [],
-      "faseId": "f-prep",
       "categoriaId": "c-adm",
-      "valores": {}
+      "valores": {},
+      "hitoId": "h-etica"
     },
     {
       "id": "t-4",
@@ -231,17 +232,16 @@
       "avance": 0,
       "estado": "pendiente",
       "prioridad": "media",
-      "hito": false,
       "dependencias": [
         "t-3"
       ],
       "comentarios": [],
-      "faseId": "f-campo",
       "categoriaId": "c-campo",
       "valores": {
         "cf-prod": "Base de datos",
         "cf-horas": 120
-      }
+      },
+      "hitoId": "h-datos"
     },
     {
       "id": "t-5",
@@ -256,17 +256,16 @@
       "avance": 0,
       "estado": "pendiente",
       "prioridad": "media",
-      "hito": false,
       "dependencias": [
         "t-4"
       ],
       "comentarios": [],
-      "faseId": "f-anal",
       "categoriaId": "c-doc",
       "valores": {
         "cf-prod": "Artículo",
         "cf-horas": 80
-      }
+      },
+      "hitoId": "h-articulo"
     },
     {
       "id": "t-6",
@@ -281,9 +280,9 @@
       "avance": 0,
       "estado": "pendiente",
       "prioridad": "media",
-      "hito": false,
       "dependencias": [],
-      "comentarios": []
+      "comentarios": [],
+      "hitoId": "h-protocolo"
     },
     {
       "id": "t-7",
@@ -299,11 +298,11 @@
       "avance": 0,
       "estado": "pendiente",
       "prioridad": "media",
-      "hito": false,
       "dependencias": [
         "t-6"
       ],
-      "comentarios": []
+      "comentarios": [],
+      "hitoId": "h-protocolo"
     }
   ]
 }
