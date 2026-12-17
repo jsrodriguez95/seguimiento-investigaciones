@@ -209,3 +209,6 @@ dialog.ancho { width: min(900px, 96vw); }
 .kpi-boton { text-align: left; cursor: pointer; font: inherit; }
 .kpi-boton:hover { border-color: var(--primario) !important; }
 .kpi-activo { border-color: var(--primario) !important; background: var(--primario-claro) !important; }
+
+.btn-com { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: var(--primario); }
+.ico { width: 14px; height: 14px; }

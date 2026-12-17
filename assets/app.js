@@ -354,13 +354,13 @@
       campo('Estado', `<select name="estado">${opciones(ESTADOS, t.estado)}</select>`),
       `<div class="completo sub-grid" id="extraCont">${extraHtml(t.proyectoId)}</div>`,
       campo('Asignada a', datos.asistentes.length ? `<div class="casillas">${datos.asistentes.map((a) => `<label><input type="checkbox" name="asignados" value="${a.id}" ${t.asignados.includes(a.id) ? 'checked' : ''}><span class="punto" style="background:${a.color}"></span>${esc(a.nombre)}</label>`).join('')}</div>` : '<span class="muted">Agrega asistentes en la pestaña Equipo.</span>', true),
+      campo('Comentarios y seguimiento', `<div>${t.comentarios.map((c) => `<div class="comentario"><div class="autor">${esc(c.autor || 'Anónimo')} · ${fmt(c.fecha)}</div>${esc(c.texto)}</div>`).join('') || '<p class="muted">Sin comentarios aún.</p>'}</div><textarea name="nuevoComentario" placeholder="Agregar un comentario de avance…"></textarea>`, true),
       campo('Inicio', `<input type="date" name="inicio" required value="${t.inicio}">`),
       campo('Fin', `<input type="date" name="fin" required value="${t.fin}">`),
       campo('Avance: <span id="avVal">' + t.avance + '%</span>', `<input type="range" name="avance" min="0" max="100" step="5" value="${t.avance}">`),
       campo('Prioridad', `<select name="prioridad">${opciones(PRIORIDADES, t.prioridad)}</select>`),
       campo('Depende de', `<div id="depsCont">${depsHtml(t.proyectoId)}</div>`, true),
       campo('Descripción', `<textarea name="descripcion">${esc(t.descripcion)}</textarea>`, true),
-      campo('Comentarios y seguimiento', `<div>${t.comentarios.map((c) => `<div class="comentario"><div class="autor">${esc(c.autor || 'Anónimo')} · ${fmt(c.fecha)}</div>${esc(c.texto)}</div>`).join('') || '<p class="muted">Sin comentarios aún.</p>'}</div><textarea name="nuevoComentario" placeholder="Agregar un comentario de avance…"></textarea>`, true),
     ].join('');
 
     abrirModal({
@@ -400,6 +400,36 @@
       },
     });
   }
+
+  const ICONO_COM = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v8H6l-3 3v-3H2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  const botonComentarios = (t) => `<button type="button" class="chico btn-com" data-com="${t.id}" title="Ver y agregar comentarios">${ICONO_COM} ${t.comentarios.length ? 'Comentarios (' + t.comentarios.length + ')' : 'Comentar'}</button>`;
+
+  /* Comentario rápido sobre una tarea. Sin id, deja elegir la tarea del proyecto pid. */
+  function comentarTarea(id, pid) {
+    const t = id ? tarea(id) : null;
+    const opcionesT = pid ? tareasDe(pid).map((x) => [x.id, x.titulo]) : [];
+    if (!t && !opcionesT.length) { toast('Este proyecto aún no tiene tareas.'); return; }
+    const lista = (tt) => tt.comentarios.map((c) => `<div class="comentario"><div class="autor">${esc(c.autor || 'Anónimo')} · ${fmt(c.fecha)}</div>${esc(c.texto)}</div>`).join('') || '<p class="muted">Sin comentarios aún.</p>';
+    abrirModal({
+      titulo: t ? 'Comentarios · ' + t.titulo : 'Agregar comentario',
+      textoAceptar: 'Agregar comentario',
+      cuerpo: (t ? '' : campo('Tarea', `<select name="tareaCom">${opciones(opcionesT, opcionesT[0][0])}</select>`, true)) +
+        `<div class="completo" id="listaCom">${lista(t || tarea(opcionesT[0][0]))}</div>` +
+        campo('Nuevo comentario' + (config.usuario ? ` (como ${esc(config.usuario)})` : ' <span class="muted">(pon tu nombre en ⚙ Ajustes)</span>'), `<textarea name="nuevoComentario" required placeholder="¿Qué avance hubo, qué falta, qué bloquea?"></textarea>`, true),
+      alAbrir: (c) => {
+        const sel = c.querySelector('[name="tareaCom"]');
+        if (sel) sel.onchange = () => { $('#listaCom').innerHTML = lista(tarea(sel.value)); };
+        c.querySelector('[name="nuevoComentario"]').focus();
+      },
+      alGuardar: (c) => {
+        const tt = t || tarea(val(c, 'tareaCom')); const texto = val(c, 'nuevoComentario');
+        if (!texto) return false;
+        tt.comentarios.push({ autor: config.usuario || 'Anónimo', fecha: hoyISO(), texto });
+        cambio(); toast('Comentario agregado. Recuerda guardar en GitHub.');
+      },
+    });
+  }
+  const enlazarComentarios = (cont) => $$('[data-com]', cont).forEach((b) => { b.onclick = (e) => { e.stopPropagation(); comentarTarea(b.dataset.com); }; });
 
   function editarProyecto(id) {
     const nueva = !id;
@@ -671,12 +701,13 @@
           ${p.categorias.length ? `<h3 style="margin-top:16px">Por categoría</h3>${barrasConteo([...p.categorias.map((c) => ({ etiqueta: esc(c.nombre), n: ts.filter((t) => t.categoriaId === c.id).length, color: c.color })), { etiqueta: 'Sin categoría', n: ts.filter((t) => !categoria(p, t.categoriaId)).length, color: '#c4cad4' }])}` : ''}
         </div>
         ${p.ficha.length ? `<div class="tarjeta"><h3>Ficha</h3><dl class="ficha-p" style="margin:0">${p.ficha.map((f) => `<dt>${esc(f.etiqueta)}</dt><dd>${/^https?:\/\//i.test(f.valor) ? `<a href="${esc(f.valor)}" target="_blank" rel="noopener">${esc(f.valor)}</a>` : esc(f.valor) || '—'}</dd>`).join('')}</dl></div>` : ''}
-        <div class="tarjeta"><h3>Comentarios recientes</h3>${comentarios.map((c) => `<div class="comentario" style="cursor:pointer" data-tarea="${c.t.id}"><div class="autor">${esc(c.autor || 'Anónimo')} · ${fmt(c.fecha)} · <span class="muted">${esc(c.t.titulo)}</span></div>${esc(c.texto)}</div>`).join('') || '<p class="muted">Aún no hay comentarios en las tareas.</p>'}</div>
+        <div class="tarjeta"><h3 style="display:flex;justify-content:space-between;align-items:center">Comentarios recientes <button class="chico primario" data-comnuevo>+ Agregar comentario</button></h3>${comentarios.map((c) => `<div class="comentario" style="cursor:pointer" data-tarea="${c.t.id}"><div class="autor">${esc(c.autor || 'Anónimo')} · ${fmt(c.fecha)} · <span class="muted">${esc(c.t.titulo)}</span></div>${esc(c.texto)}</div>`).join('') || '<p class="muted">Aún no hay comentarios en las tareas.</p>'}</div>
       </div>`);
     $('[data-rgantt]', v).onclick = () => abrirProyecto(p.id, 'gantt');
     $('[data-rtareas]', v).onclick = () => abrirProyecto(p.id, 'tareas', { asistente: '', hito: '', categoria: '' });
     $('[data-rnueva]', v).onclick = () => editarTarea(null, { proyectoId: p.id });
     $('[data-reditar]', v).onclick = () => editarProyecto(p.id);
+    $('[data-comnuevo]', v).onclick = () => comentarTarea(null, p.id);
     $$('[data-tarea]', v).forEach((e) => { e.onclick = () => editarTarea(e.dataset.tarea); });
     $$('[data-ghito]', v).forEach((e) => { e.onclick = () => abrirProyecto(p.id, 'tareas', { asistente: '', hito: e.dataset.ghito, categoria: '' }); });
     $$('[data-asis]', v).forEach((e) => { e.onclick = () => abrirProyecto(p.id, 'tareas', { asistente: e.dataset.asis, hito: '', categoria: '' }); });
@@ -766,7 +797,7 @@
       <div id="contTareas"></div>`;
     const cont = $('#contTareas');
     if (filtros.modo === 'tabla') {
-      cont.innerHTML = ts.length ? `<div class="tabla-envoltorio"><table><thead><tr><th>Tarea</th>${pSel ? '' : '<th>Proyecto</th>'}<th>Hito / categoría</th>${colsExtra.map((cf) => `<th>${esc(cf.nombre)}</th>`).join('')}<th>Asignada a</th><th>Inicio</th><th>Fin</th><th style="width:140px">Avance</th><th>Estado</th></tr></thead><tbody>
+      cont.innerHTML = ts.length ? `<div class="tabla-envoltorio"><table><thead><tr><th>Tarea</th>${pSel ? '' : '<th>Proyecto</th>'}<th>Hito / categoría</th>${colsExtra.map((cf) => `<th>${esc(cf.nombre)}</th>`).join('')}<th>Asignada a</th><th>Inicio</th><th>Fin</th><th style="width:140px">Avance</th><th>Estado</th><th>Comentarios</th></tr></thead><tbody>
         ${ts.map((t) => { const p = proyecto(t.proyectoId) || {}; return `<tr class="clic" data-tarea="${t.id}">
           <td>${esc(t.titulo)}${t.prioridad === 'alta' ? ' <span class="vencida" title="Prioridad alta">!</span>' : ''}</td>
           ${pSel ? '' : `<td><span class="punto" style="background:${p.color || '#999'}"></span>${esc(p.nombre || '—')}</td>`}
@@ -775,14 +806,14 @@
           <td>${avatares(t.asignados)}</td><td>${fmtCorto(t.inicio)}</td>
           <td class="${estaVencida(t) ? 'vencida' : ''}">${fmtCorto(t.fin)}</td>
           <td><div class="fila-meta" style="margin:0 0 3px"><span></span><span>${t.avance}%</span></div>${barra(t.avance, p.color)}</td>
-          <td>${etiquetaEstado(t.estado)}</td></tr>`; }).join('')}
+          <td>${etiquetaEstado(t.estado)}</td><td>${botonComentarios(t)}</td></tr>`; }).join('')}
         </tbody></table></div>` : '<div class="tarjeta vacio">No hay tareas con estos filtros.</div>';
     } else {
       cont.innerHTML = `<div class="kanban">${ESTADOS.map(([e, n]) => { const col = ts.filter((t) => t.estado === e); return `
         <div class="columna" data-estado="${e}"><h3><span>${n}</span><span class="muted">${col.length}</span></h3>
         ${col.map((t) => { const p = proyecto(t.proyectoId) || {}; return `<div class="ficha" draggable="true" data-tarea="${t.id}" style="border-left-color:${p.color || '#999'}">
           <div class="titulo">${esc(t.titulo)}</div><div class="muted" style="margin-bottom:6px">${esc(p.nombre || '')}</div>
-          ${chipsTarea(t) ? `<div style="margin-bottom:6px">${chipsTarea(t)}</div>` : ''}${barra(t.avance, p.color)}<div class="fila-meta"><span>${avatares(t.asignados)}</span><span class="${estaVencida(t) ? 'vencida' : ''}">${fmtCorto(t.fin)}</span></div></div>`; }).join('')}
+          ${chipsTarea(t) ? `<div style="margin-bottom:6px">${chipsTarea(t)}</div>` : ''}${barra(t.avance, p.color)}<div class="fila-meta"><span>${avatares(t.asignados)}</span><span class="${estaVencida(t) ? 'vencida' : ''}">${fmtCorto(t.fin)}</span></div><div style="margin-top:6px">${botonComentarios(t)}</div></div>`; }).join('')}
         </div>`; }).join('')}</div>`;
       $$('.ficha', cont).forEach((f) => { f.ondragstart = (e) => e.dataTransfer.setData('text/plain', f.dataset.tarea); });
       $$('.columna', cont).forEach((c) => {
@@ -808,6 +839,7 @@
     $('#mTablero').onclick = () => { filtros.modo = 'tablero'; render(); };
     $('#nuevaT').onclick = () => editarTarea();
     $$('[data-tarea]', cont).forEach((e) => { e.onclick = () => editarTarea(e.dataset.tarea); });
+    enlazarComentarios(cont);
   }
 
   function vistaGantt(v) {
