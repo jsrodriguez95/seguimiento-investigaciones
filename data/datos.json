@@ -74,13 +74,13 @@
       "inicio": "",
       "fin": "",
       "estado": "activa",
-      "color": "#2457d6",
+      "color": "#B40023",
       "descripcion": "Nota de política completa con los resultados de la evaluación de impacto de Jóvenes a la U/E: acceso a educación superior, calidad de los programas, graduación y mercado laboral formal.",
       "hitos": [
         {
           "id": "h-juec-nota",
           "nombre": "Nota completa entregada",
-          "color": "#2457d6",
+          "color": "#B40023",
           "fecha": ""
         }
       ],
@@ -166,13 +166,13 @@
       "inicio": "",
       "fin": "",
       "estado": "activa",
-      "color": "#1c7ed6",
+      "color": "#8F001C",
       "descripcion": "Versión corta de la nota de política de la evaluación de impacto de Jóvenes a la U/E, con resultados principales y recomendaciones.",
       "hitos": [
         {
           "id": "h-juek-nota",
           "nombre": "Nota corta entregada",
-          "color": "#1c7ed6",
+          "color": "#8F001C",
           "fecha": ""
         },
         {
@@ -264,13 +264,13 @@
       "inicio": "",
       "fin": "",
       "estado": "activa",
-      "color": "#0f9d8a",
+      "color": "#0B6E99",
       "descripcion": "Informe de la evaluación de impacto de Todos a la U (hoy Talento Capital Formación): descripción del programa, revisión de literatura, bases de datos y metodología.",
       "hitos": [
         {
           "id": "h-tcinf-doc",
           "nombre": "Informe entregado",
-          "color": "#0f9d8a",
+          "color": "#0B6E99",
           "fecha": ""
         }
       ],
@@ -348,13 +348,13 @@
       "inicio": "",
       "fin": "",
       "estado": "activa",
-      "color": "#2f9e44",
+      "color": "#D2334F",
       "descripcion": "Nota de política de la evaluación de impacto de Talento Capital Formación sobre el acceso a educación superior y el mercado laboral formal.",
       "hitos": [
         {
           "id": "h-tcnota-doc",
           "nombre": "Nota de política entregada",
-          "color": "#2f9e44",
+          "color": "#D2334F",
           "fecha": ""
         },
         {
@@ -442,13 +442,13 @@
       "inicio": "",
       "fin": "",
       "estado": "activa",
-      "color": "#c2255c",
+      "color": "#B40023",
       "descripcion": "Evaluación de impacto de los créditos educativos parcialmente condonables FEST Atenea (pago contingente al ingreso, con ICETEX) sobre el acceso y la calidad de la educación superior.",
       "hitos": [
         {
           "id": "h-fest-nota",
           "nombre": "Nota de política entregada",
-          "color": "#c2255c",
+          "color": "#B40023",
           "fecha": ""
         },
         {
@@ -536,13 +536,13 @@
       "inicio": "",
       "fin": "",
       "estado": "activa",
-      "color": "#e8590c",
+      "color": "#E06A1B",
       "descripcion": "Diseño de una línea diferenciada dentro de Jóvenes a la E para jóvenes con capacidades y talentos excepcionales: contexto, diagnóstico y estrategia.",
       "hitos": [
         {
           "id": "h-te-doc",
           "nombre": "Documento de diseño entregado",
-          "color": "#e8590c",
+          "color": "#E06A1B",
           "fecha": ""
         }
       ],
@@ -616,13 +616,13 @@
       "inicio": "",
       "fin": "",
       "estado": "activa",
-      "color": "#5f3dc4",
+      "color": "#C4560E",
       "descripcion": "Documento técnico de soporte con diagnóstico y estrategia para reconocer aprendizajes y articular trayectorias entre vías de cualificación en Bogotá.",
       "hitos": [
         {
           "id": "h-mov-dts",
           "nombre": "DTS entregado",
-          "color": "#5f3dc4",
+          "color": "#C4560E",
           "fecha": ""
         }
       ],
@@ -700,13 +700,13 @@
       "inicio": "",
       "fin": "",
       "estado": "activa",
-      "color": "#a61e4d",
+      "color": "#8F001C",
       "descripcion": "Nota de política sobre el diseño de FEST Atenea (crédito de largo plazo parcialmente condonable, pago contingente al ingreso y selección de programas por calidad y retorno), la demanda en sus dos primeras convocatorias y los dilemas de su implementación.",
       "hitos": [
         {
           "id": "h-festv6-doc",
           "nombre": "Documento entregado",
-          "color": "#a61e4d",
+          "color": "#8F001C",
           "fecha": ""
         }
       ],
@@ -780,13 +780,13 @@
       "inicio": "",
       "fin": "",
       "estado": "activa",
-      "color": "#087f5b",
+      "color": "#D2334F",
       "descripcion": "Nota que explica la tasa interna de retorno social de la educación, sus limitaciones de estimación y su uso como insumo para decisiones de política educativa.",
       "hitos": [
         {
           "id": "h-tir-doc",
           "nombre": "Documento entregado",
-          "color": "#087f5b",
+          "color": "#D2334F",
           "fecha": ""
         }
       ],
@@ -864,13 +864,13 @@
       "inicio": "",
       "fin": "",
       "estado": "activa",
-      "color": "#364fc7",
+      "color": "#B40023",
       "descripcion": "Nota sobre cómo la tecnología y la inteligencia artificial transforman tareas, ocupaciones y habilidades, con riesgos, oportunidades y una agenda para Bogotá.",
       "hitos": [
         {
           "id": "h-auto-doc",
           "nombre": "Documento entregado",
-          "color": "#364fc7",
+          "color": "#B40023",
           "fecha": ""
         }
       ],
@@ -944,13 +944,13 @@
       "inicio": "",
       "fin": "",
       "estado": "activa",
-      "color": "#1971c2",
+      "color": "#0B8A9A",
       "descripcion": "Análisis de resultados de Jóvenes a la E en programas técnicos y tecnológicos.",
       "hitos": [
         {
           "id": "h-tyt-doc",
           "nombre": "Documento entregado",
-          "color": "#1971c2",
+          "color": "#0B8A9A",
           "fecha": ""
         }
       ],
@@ -1024,13 +1024,13 @@
       "inicio": "",
       "fin": "",
       "estado": "activa",
-      "color": "#9c36b5",
+      "color": "#1A396A",
       "descripcion": "Diagnóstico de la estrategia de acceso y permanencia a la educación posmedia con enfoque diferencial (pueblos indígenas y otras poblaciones).",
       "hitos": [
         {
           "id": "h-dif-doc",
           "nombre": "Documento entregado",
-          "color": "#9c36b5",
+          "color": "#1A396A",
           "fecha": ""
         }
       ],
@@ -1104,13 +1104,13 @@
       "inicio": "",
       "fin": "",
       "estado": "activa",
-      "color": "#e67700",
+      "color": "#ED7D31",
       "descripcion": "Documento técnico de soporte de la estrategia La U en Tu Colegio, que ofrece formación técnica profesional en grados 10 y 11 de colegios distritales, en articulación con la SED.",
       "hitos": [
         {
           "id": "h-utc-doc",
           "nombre": "Documento entregado",
-          "color": "#e67700",
+          "color": "#ED7D31",
           "fecha": ""
         }
       ],
@@ -1188,13 +1188,13 @@
       "inicio": "",
       "fin": "",
       "estado": "activa",
-      "color": "#5c940d",
+      "color": "#8F001C",
       "descripcion": "Nota de política que construye una referencia territorial de Bogotá y los municipios de Cundinamarca para los programas de Atenea, según trayectorias educativas y localización de la oferta.",
       "hitos": [
         {
           "id": "h-bogreg-doc",
           "nombre": "Documento entregado",
-          "color": "#5c940d",
+          "color": "#8F001C",
           "fecha": ""
         }
       ],
@@ -1268,7 +1268,7 @@
       "inicio": "",
       "fin": "",
       "estado": "activa",
-      "color": "#d6336c",
+      "color": "#0B4A6F",
       "descripcion": "Documento \"Jóvenes a la E: evolución y resultados de la apuesta de Bogotá por la educación posmedia\". Tiene una revisión que pide pasar de un enfoque descriptivo a uno analítico antes de los ajustes de estilo.",
       "hitos": [
         {
@@ -1292,7 +1292,7 @@
         {
           "id": "h-evje-doc",
           "nombre": "Documento ajustado entregado",
-          "color": "#d6336c",
+          "color": "#0B4A6F",
           "fecha": ""
         }
       ],

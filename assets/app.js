@@ -22,7 +22,7 @@
   const PRIORIDADES = [['baja', 'Baja'], ['media', 'Media'], ['alta', 'Alta']];
   const TIPOS_PROYECTO = [['nota', 'Nota de política'], ['evaluacion', 'Evaluación'], ['dts', 'Documento Técnico de Soporte (DTS)'], ['diagnostico', 'Diagnóstico']];
   const NOMBRE_TIPO = Object.fromEntries(TIPOS_PROYECTO);
-  const COLOR_TIPO = { nota: '#2457d6', evaluacion: '#0f9d8a', dts: '#7e22ce', diagnostico: '#e8590c' };
+  const COLOR_TIPO = { nota: '#B40023', evaluacion: '#0B6E99', dts: '#E06A1B', diagnostico: '#1A396A' };
   const chipTipo = (p) => (p.tipo ? `<span class="chip" style="--c:${COLOR_TIPO[p.tipo] || '#868e96'}">${esc(NOMBRE_TIPO[p.tipo] || p.tipo)}</span>` : '<span class="chip" style="--c:#868e96">Sin tipo</span>');
   // Lista de proyectos para un <select>, agrupada por tipo
   const opcionesProyectos = (sel, vacio) => (vacio !== undefined ? `<option value="">${esc(vacio)}</option>` : '') +
@@ -31,7 +31,7 @@
       return ps.length ? `<optgroup label="${esc(n)}">${ps.map((p) => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(p.nombre)}</option>`).join('')}</optgroup>` : '';
     }).join('');
   let filtroTipo = '';
-  const COLORES = ['#2457d6', '#0f9d8a', '#d9480f', '#7e22ce', '#c2255c', '#2f9e44', '#e8590c', '#1c7ed6', '#5f3dc4', '#868e96'];
+  const COLORES = ['#0B4A6F', '#B40023', '#E06A1B', '#0B8A9A', '#1A396A', '#0f9d8a', '#d9480f', '#7e22ce', '#c2255c', '#2f9e44', '#e8590c', '#1c7ed6', '#5f3dc4', '#868e96'];
   const LS_CONFIG = 'si-config';
   const LS_BORRADOR = 'si-borrador';
   const NOMBRE_ESTADO = Object.fromEntries(ESTADOS);

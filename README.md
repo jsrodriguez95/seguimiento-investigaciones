@@ -1,4 +1,4 @@
-# Seguimiento de proyectos
+# Seguimiento proyectos equipo de investigación ATENEA
 
 Sitio web estático (GitHub Pages) para hacer seguimiento a los proyectos de investigación con el equipo de asistentes:
 
