@@ -465,6 +465,7 @@
         campo('Inicio', `<input type="date" name="inicio" value="${p.inicio || ''}">`),
         campo('Fin previsto', `<input type="date" name="fin" value="${p.fin || ''}">`),
         campo('Color', `<input type="color" name="color" value="${p.color}">`),
+        campo('Documento (PDF)', `<input name="documento" placeholder="documentos/archivo.pdf o enlace https://…" value="${esc(p.documento || '')}">`),
         otros.length ? campo('Copiar estructura de otro proyecto', `<div style="display:flex;gap:6px"><select id="copiarDe">${opciones(otros.map((x) => [x.id, x.nombre]), '', '—')}</select><button type="button" id="btnCopiar">Copiar</button></div>`) : '<div></div>',
         campo('Descripción / objetivo', `<textarea name="descripcion">${esc(p.descripcion)}</textarea>`, true),
         `<div class="completo seccion-form"><h3>Ficha del proyecto</h3><p class="ayuda">Datos libres que quieras registrar: financiador, código, aval ético, convocatoria, enlaces…</p><div id="edFicha"></div></div>`,
@@ -493,7 +494,7 @@
         c.querySelector('[name="nombre"]').focus();
       },
       alGuardar: (c) => {
-        Object.assign(p, { nombre: val(c, 'nombre'), tipo: val(c, 'tipo'), lider: val(c, 'lider'), estado: val(c, 'estado'), inicio: val(c, 'inicio'), fin: val(c, 'fin'), color: val(c, 'color'), descripcion: val(c, 'descripcion') });
+        Object.assign(p, { nombre: val(c, 'nombre'), tipo: val(c, 'tipo'), lider: val(c, 'lider'), estado: val(c, 'estado'), inicio: val(c, 'inicio'), fin: val(c, 'fin'), color: val(c, 'color'), descripcion: val(c, 'descripcion'), documento: val(c, 'documento') });
         p.ficha = ficha.filter((f) => f.etiqueta.trim() || f.valor.trim()).map((f) => ({ etiqueta: f.etiqueta.trim(), valor: f.valor.trim() }));
         p.hitos = fases.filter((h) => h.nombre.trim()).map((h) => ({ id: h.id, nombre: h.nombre.trim(), color: h.color, fecha: h.fecha || '' }));
         p.categorias = categorias.filter((x) => x.nombre.trim()).map((x) => ({ id: x.id, nombre: x.nombre.trim(), color: x.color }));
@@ -691,7 +692,7 @@
           ${p.descripcion ? `<p style="margin:10px 0 0">${esc(p.descripcion)}</p>` : ''}
         </div>
         <div class="resumen-botones">
-          <button data-rgantt>Ver Gantt</button><button data-rtareas>Ver tareas</button><button data-rnueva>+ Tarea</button><button data-reditar>Editar proyecto</button>
+          ${botonDocumento(p)}<button data-rgantt>Ver Gantt</button><button data-rtareas>Ver tareas</button><button data-rnueva>+ Tarea</button><button data-reditar>Editar proyecto</button>
         </div>
       </div>
       <div class="kpis">
@@ -975,6 +976,15 @@
     $('#gHoy').onclick = irHoy; irHoy();
   }
 
+  function nombreDescarga(p) {
+    return (p.nombre || 'documento').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_').slice(0, 80) + '.pdf';
+  }
+  function botonDocumento(p, clase) {
+    if (!p.documento) return '';
+    const ext = /^https?:\/\//i.test(p.documento);
+    return `<a class="btn-doc ${clase || ''}" href="${esc(p.documento)}" ${ext ? 'target="_blank" rel="noopener"' : `download="${esc(nombreDescarga(p))}"`} title="Descargar la última versión del documento">⬇ Documento PDF</a>`;
+  }
+
   function vistaProyectos(v) {
     const cuenta = (k) => datos.proyectos.filter((p) => (p.tipo || '') === k).length;
     const visibles = datos.proyectos.filter((p) => !filtroTipo || (filtroTipo === '_sin' ? !p.tipo : p.tipo === filtroTipo));
@@ -995,6 +1005,7 @@
           <div class="fila-meta"><span>${p.lider ? 'IP: ' + esc(p.lider) : ''}</span><span>${avatares(equipo)}</span></div>
           ${p.ficha.length ? `<dl class="ficha-p">${p.ficha.map((f) => `<dt>${esc(f.etiqueta)}</dt><dd>${/^https?:\/\//i.test(f.valor) ? `<a href="${esc(f.valor)}" target="_blank" rel="noopener">${esc(f.valor)}</a>` : esc(f.valor) || '—'}</dd>`).join('')}</dl>` : ''}
           ${p.hitos.length ? `<div class="fases-p">${hitosOrdenados(p).map((h) => { const e = estadoHito(p, h); return `<div><div class="fila-meta"><span><span style="color:${e.cumplido ? 'var(--ok)' : h.color}">◆</span> ${esc(h.nombre)} <span class="muted">· ${h.fecha ? fmtCorto(h.fecha) : 'sin fecha'}</span></span>${e.etiqueta}</div>${barra(e.avance, h.color)}</div>`; }).join('')}</div>` : ''}
+          ${p.documento ? `<div style="margin-top:10px">${botonDocumento(p, 'chico ancho')}</div>` : ''}
           <div style="display:flex;gap:6px;margin-top:10px">
             <button class="chico primario" data-abrir="${p.id}">Abrir</button>
             <button class="chico" data-gantt="${p.id}">Gantt</button>

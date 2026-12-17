@@ -219,3 +219,9 @@ dialog.ancho { width: min(900px, 96vw); }
 .filtro-tipo button { border-radius: 99px; }
 .filtro-tipo button.activa { background: var(--primario); border-color: var(--primario); color: #fff; }
 .filtro-tipo .n { opacity: .7; font-size: 12px; margin-left: 2px; }
+
+/* Botón de descarga del documento */
+.btn-doc { display:inline-flex; align-items:center; gap:4px; padding:7px 12px; border-radius:8px; border:1px solid var(--primario, #2457d6); color:var(--primario, #2457d6); background:#fff; font-weight:600; font-size:14px; text-decoration:none; white-space:nowrap; }
+.btn-doc:hover { background:var(--primario, #2457d6); color:#fff; }
+.btn-doc.chico { padding:4px 9px; font-size:12.5px; }
+.btn-doc.ancho { display:flex; justify-content:center; }

@@ -155,7 +155,8 @@
           "enTabla": false
         }
       ],
-      "tipo": "nota"
+      "tipo": "nota",
+      "documento": "documentos/p-juec.pdf"
     },
     {
       "id": "p-juek",
@@ -251,7 +252,8 @@
           "enTabla": false
         }
       ],
-      "tipo": "nota"
+      "tipo": "nota",
+      "documento": "documentos/p-juek.pdf"
     },
     {
       "id": "p-tcinf",
@@ -333,7 +335,8 @@
           "enTabla": false
         }
       ],
-      "tipo": "evaluacion"
+      "tipo": "evaluacion",
+      "documento": "documentos/p-tcinf.pdf"
     },
     {
       "id": "p-tcnota",
@@ -425,7 +428,8 @@
           "enTabla": false
         }
       ],
-      "tipo": "nota"
+      "tipo": "nota",
+      "documento": "documentos/p-tcnota.pdf"
     },
     {
       "id": "p-fest",
@@ -517,7 +521,8 @@
           "enTabla": false
         }
       ],
-      "tipo": "nota"
+      "tipo": "nota",
+      "documento": "documentos/p-fest.pdf"
     },
     {
       "id": "p-te",
@@ -595,7 +600,8 @@
           "enTabla": false
         }
       ],
-      "tipo": "dts"
+      "tipo": "dts",
+      "documento": "documentos/p-te.pdf"
     },
     {
       "id": "p-mov",
@@ -677,7 +683,8 @@
           "enTabla": false
         }
       ],
-      "tipo": "dts"
+      "tipo": "dts",
+      "documento": "documentos/p-mov.pdf"
     },
     {
       "id": "p-festv6",
@@ -755,7 +762,8 @@
           "enTabla": false
         }
       ],
-      "tipo": "nota"
+      "tipo": "nota",
+      "documento": "documentos/p-festv6.pdf"
     },
     {
       "id": "p-tir",
@@ -837,7 +845,8 @@
           "enTabla": false
         }
       ],
-      "tipo": "nota"
+      "tipo": "nota",
+      "documento": "documentos/p-tir.pdf"
     },
     {
       "id": "p-auto",
@@ -915,7 +924,8 @@
           "enTabla": false
         }
       ],
-      "tipo": "nota"
+      "tipo": "nota",
+      "documento": "documentos/p-auto.pdf"
     },
     {
       "id": "p-tyt",
@@ -993,7 +1003,8 @@
           "enTabla": false
         }
       ],
-      "tipo": "evaluacion"
+      "tipo": "evaluacion",
+      "documento": "documentos/p-tyt.pdf"
     },
     {
       "id": "p-dif",
@@ -1071,7 +1082,8 @@
           "enTabla": false
         }
       ],
-      "tipo": "diagnostico"
+      "tipo": "diagnostico",
+      "documento": "documentos/p-dif.pdf"
     },
     {
       "id": "p-utc",
@@ -1153,7 +1165,8 @@
           "enTabla": false
         }
       ],
-      "tipo": "dts"
+      "tipo": "dts",
+      "documento": "documentos/p-utc.pdf"
     },
     {
       "id": "p-bogreg",
@@ -1231,7 +1244,8 @@
           "enTabla": false
         }
       ],
-      "tipo": "nota"
+      "tipo": "nota",
+      "documento": "documentos/p-bogreg.pdf"
     },
     {
       "id": "p-evje",
@@ -1331,7 +1345,8 @@
           "enTabla": false
         }
       ],
-      "tipo": "evaluacion"
+      "tipo": "evaluacion",
+      "documento": "documentos/p-evje.pdf"
     }
   ],
   "tareas": [
