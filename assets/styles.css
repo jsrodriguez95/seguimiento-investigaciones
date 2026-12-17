@@ -179,3 +179,15 @@ dialog.ancho { width: min(900px, 96vw); }
 @media (max-width: 760px) { .sub-grid { grid-template-columns: 1fr; } .ed-fila { flex-wrap: wrap; } }
 .nuevo-p { border: 2px dashed #c4cad4; background: transparent; box-shadow: none; color: var(--primario); font-weight: 600; min-height: 160px; font-size: 15px; }
 .nuevo-p:hover { border-color: var(--primario); background: var(--primario-claro) !important; }
+/* Resumen de proyecto en el panel */
+.panel-selector select { min-width: 280px; font-weight: 600; }
+.resumen-cab { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 14px; }
+.resumen-botones { display: flex; gap: 6px; flex-wrap: wrap; }
+.kpi .progreso { margin-top: 8px; }
+.ok { color: var(--ok); }
+.alerta { color: var(--alerta); }
+.conteo { display: grid; grid-template-columns: 120px 1fr 28px; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 13px; }
+.conteo-nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conteo-barra { height: 10px; background: #eceff3; border-radius: 99px; overflow: hidden; }
+.conteo-barra span { display: block; height: 100%; border-radius: 99px; }
+.conteo-n { text-align: right; color: var(--muted); }

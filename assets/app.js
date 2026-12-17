@@ -38,6 +38,7 @@
   let sucio = false;         // hay cambios sin guardar
   let vista = (location.hash || '#panel').slice(1);
   const filtros = { proyecto: '', asistente: '', estado: '', fase: '', categoria: '', texto: '', modo: 'tabla', ocultarCompletadas: false };
+  const panel = { proyecto: '' };
   const gantt = { proyecto: '', asistente: '', escala: 'semana', colorPor: 'proyecto' };
 
   const config = Object.assign(
@@ -555,6 +556,90 @@
       ${avatares(t.asignados)}<span class="${estaVencida(t) ? 'vencida' : 'muted'}" style="min-width:70px;text-align:right">${fmtCorto(t.fin)}</span></li>`;
   }
 
+  // Avance que debería llevar un proyecto según el calendario de sus tareas
+  function avanceEsperado(pid) {
+    const ts = tareasDe(pid).filter((t) => !t.hito); if (!ts.length) return 0;
+    const hoy = hoyISO(); let peso = 0, suma = 0;
+    ts.forEach((t) => {
+      const dur = Math.max(1, dias(t.inicio, t.fin) + 1); peso += dur;
+      suma += dur * Math.min(100, Math.max(0, ((dias(t.inicio, hoy) + 1) / dur) * 100));
+    });
+    return Math.round(suma / peso);
+  }
+
+  function barrasConteo(filas) {
+    const max = Math.max(1, ...filas.map((f) => f.n));
+    return filas.map((f) => `<div class="conteo"><span class="conteo-nombre">${f.etiqueta}</span><div class="conteo-barra"><span style="width:${(f.n / max) * 100}%;background:${f.color}"></span></div><span class="conteo-n">${f.n}</span></div>`).join('');
+  }
+
+  function resumenProyecto(v, p) {
+    const hoy = hoyISO(), en14 = sumar(hoy, 14);
+    const ts = tareasDe(p.id);
+    const abiertas = ts.filter((t) => t.estado !== 'completada');
+    const vencidas = abiertas.filter(estaVencida).sort((a, b) => a.fin.localeCompare(b.fin));
+    const proximas = abiertas.filter((t) => !t.hito && t.fin >= hoy && t.fin <= en14).sort((a, b) => a.fin.localeCompare(b.fin));
+    const hitos = ts.filter((t) => t.hito).sort((a, b) => a.fin.localeCompare(b.fin));
+    const av = avanceProyecto(p.id), esp = avanceEsperado(p.id), dif = av - esp;
+    const r = rangoProyecto(p.id); const finP = p.fin || r.fin;
+    const restan = finP ? dias(hoy, finP) : null;
+    const ritmo = !ts.length ? ['Sin tareas', 'muted'] : dif >= -5 ? ['Al día', 'ok'] : dif >= -15 ? [`Algo atrasado (${dif} pts)`, 'alerta'] : [`Atrasado (${dif} pts)`, 'vencida'];
+    const equipo = datos.asistentes.map((a) => {
+      const mias = ts.filter((t) => t.asignados.includes(a.id)); if (!mias.length) return null;
+      const ab = mias.filter((t) => t.estado !== 'completada');
+      return { a, total: mias.length, abiertas: ab.length, vencidas: ab.filter(estaVencida).length, avance: Math.round(mias.reduce((s2, t) => s2 + t.avance, 0) / mias.length) };
+    }).filter(Boolean);
+    const sinAsignar = abiertas.filter((t) => !t.asignados.length).length;
+    const comentarios = ts.flatMap((t) => t.comentarios.map((c) => ({ ...c, t }))).sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 6);
+    const colEstado = { pendiente: '#9aa1ab', en_progreso: '#2457d6', en_revision: '#7e22ce', bloqueada: '#d1343a', completada: '#2f9e44' };
+
+    v.insertAdjacentHTML('beforeend', `
+      <div class="tarjeta resumen-cab" style="border-top:5px solid ${p.color}">
+        <div style="flex:1;min-width:260px">
+          <div class="fila-meta" style="margin-top:0"><span class="etiqueta-estado e-${p.estado === 'activa' ? 'en_progreso' : p.estado === 'finalizada' ? 'completada' : p.estado === 'pausada' ? 'bloqueada' : 'pendiente'}">${esc(NOMBRE_ESTADO_P[p.estado] || p.estado)}</span></div>
+          <h2 style="margin:6px 0 4px">${esc(p.nombre)}</h2>
+          <p class="muted">${p.lider ? 'IP: ' + esc(p.lider) + ' · ' : ''}${fmt(r.ini)} → ${fmt(finP)}${restan !== null ? ` · ${restan >= 0 ? plural(restan, 'día') + ' restantes' : '<span class="vencida">terminó hace ' + plural(-restan, 'día') + '</span>'}` : ''}</p>
+          ${p.descripcion ? `<p style="margin:10px 0 0">${esc(p.descripcion)}</p>` : ''}
+        </div>
+        <div class="resumen-botones">
+          <button data-rgantt>Ver Gantt</button><button data-rtareas>Ver tareas</button><button data-rnueva>+ Tarea</button><button data-reditar>Editar proyecto</button>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="tarjeta kpi"><div class="valor">${av}%</div><div class="etiqueta">Avance real</div>${barra(av, p.color)}</div>
+        <div class="tarjeta kpi"><div class="valor">${esp}%</div><div class="etiqueta">Avance esperado a hoy</div><div class="${ritmo[1]}" style="font-size:13px;font-weight:600;margin-top:4px">${ritmo[0]}</div></div>
+        <div class="tarjeta kpi"><div class="valor">${ts.length - abiertas.length}/${ts.length}</div><div class="etiqueta">Tareas completadas</div></div>
+        <div class="tarjeta kpi"><div class="valor ${vencidas.length ? 'vencida' : ''}">${vencidas.length}</div><div class="etiqueta">Tareas vencidas</div></div>
+        <div class="tarjeta kpi"><div class="valor">${abiertas.filter((t) => t.estado === 'bloqueada').length}</div><div class="etiqueta">Bloqueadas</div></div>
+      </div>
+      <div class="grid">
+        ${p.fases.length ? `<div class="tarjeta"><h3>Avance por fase</h3>${p.fases.map((f) => {
+          const tf = ts.filter((t) => t.faseId === f.id && !t.hito); let w = 0, sm = 0;
+          tf.forEach((t) => { const d = dias(t.inicio, t.fin) + 1; w += d; sm += d * t.avance; });
+          const a = w ? Math.round(sm / w) : 0;
+          const ini = [f.inicio, ...tf.map((t) => t.inicio)].filter(Boolean).sort()[0], fin = [f.fin, ...tf.map((t) => t.fin)].filter(Boolean).sort().pop();
+          return `<div style="margin-bottom:12px"><div class="fila-meta"><span style="color:var(--texto);font-weight:600"><span class="punto" style="background:${f.color}"></span>${esc(f.nombre)}</span><span>${tf.length ? a + '%' : 'sin tareas'}</span></div>${barra(a, f.color)}<div class="fila-meta"><span>${fmt(ini)} → ${fmt(fin)}</span><span>${plural(tf.length, 'tarea')}</span></div></div>`;
+        }).join('')}</div>` : ''}
+        <div class="tarjeta"><h3>Hitos</h3><ul class="lista-simple">${hitos.map((t) => `<li data-tarea="${t.id}"><span style="color:${t.estado === 'completada' ? 'var(--ok)' : p.color}">◆</span><span style="flex:1">${esc(t.titulo)}</span>${t.estado === 'completada' ? '<span class="etiqueta-estado e-completada">Cumplido</span>' : `<span class="${estaVencida(t) ? 'vencida' : 'muted'}">${fmt(t.fin)}</span>`}</li>`).join('') || '<p class="muted">Este proyecto no tiene hitos. Marca una tarea como hito para verla aquí.</p>'}</ul></div>
+        <div class="tarjeta"><h3>Vencidas</h3><ul class="lista-simple">${vencidas.map(filaTareaLista).join('') || '<p class="muted">Nada vencido.</p>'}</ul></div>
+        <div class="tarjeta"><h3>Vencen en los próximos 14 días</h3><ul class="lista-simple">${proximas.map(filaTareaLista).join('') || '<p class="muted">Sin entregas próximas.</p>'}</ul></div>
+        <div class="tarjeta"><h3>Equipo del proyecto</h3>
+          ${equipo.map((e) => `<div style="margin-bottom:10px;cursor:pointer" data-asis="${e.a.id}"><div class="fila-meta" style="color:var(--texto)"><span><span class="punto" style="background:${e.a.color}"></span>${esc(e.a.nombre)}</span><span>${plural(e.abiertas, "abierta")}${e.vencidas ? ` · <span class="vencida">${plural(e.vencidas, 'vencida')}</span>` : ''}</span></div>${barra(e.avance, e.a.color)}</div>`).join('') || '<p class="muted">Nadie tiene tareas asignadas aún.</p>'}
+          ${sinAsignar ? `<p class="alerta" style="margin:8px 0 0;font-size:13px">${plural(sinAsignar, 'tarea abierta')} sin asignar</p>` : ''}
+        </div>
+        <div class="tarjeta"><h3>Tareas por estado</h3>${barrasConteo(ESTADOS.map(([e, n]) => ({ etiqueta: n, n: ts.filter((t) => t.estado === e).length, color: colEstado[e] })))}
+          ${p.categorias.length ? `<h3 style="margin-top:16px">Por categoría</h3>${barrasConteo([...p.categorias.map((c) => ({ etiqueta: esc(c.nombre), n: ts.filter((t) => t.categoriaId === c.id).length, color: c.color })), { etiqueta: 'Sin categoría', n: ts.filter((t) => !categoria(p, t.categoriaId)).length, color: '#c4cad4' }])}` : ''}
+        </div>
+        ${p.ficha.length ? `<div class="tarjeta"><h3>Ficha</h3><dl class="ficha-p" style="margin:0">${p.ficha.map((f) => `<dt>${esc(f.etiqueta)}</dt><dd>${/^https?:\/\//i.test(f.valor) ? `<a href="${esc(f.valor)}" target="_blank" rel="noopener">${esc(f.valor)}</a>` : esc(f.valor) || '—'}</dd>`).join('')}</dl></div>` : ''}
+        <div class="tarjeta"><h3>Comentarios recientes</h3>${comentarios.map((c) => `<div class="comentario" style="cursor:pointer" data-tarea="${c.t.id}"><div class="autor">${esc(c.autor || 'Anónimo')} · ${fmt(c.fecha)} · <span class="muted">${esc(c.t.titulo)}</span></div>${esc(c.texto)}</div>`).join('') || '<p class="muted">Aún no hay comentarios en las tareas.</p>'}</div>
+      </div>`);
+    $('[data-rgantt]', v).onclick = () => { gantt.proyecto = p.id; irA('gantt'); };
+    $('[data-rtareas]', v).onclick = () => { Object.assign(filtros, { proyecto: p.id, asistente: '', fase: '', categoria: '' }); irA('tareas'); };
+    $('[data-rnueva]', v).onclick = () => editarTarea(null, { proyectoId: p.id });
+    $('[data-reditar]', v).onclick = () => editarProyecto(p.id);
+    $$('[data-tarea]', v).forEach((e) => { e.onclick = () => editarTarea(e.dataset.tarea); });
+    $$('[data-asis]', v).forEach((e) => { e.onclick = () => { Object.assign(filtros, { proyecto: p.id, asistente: e.dataset.asis, fase: '', categoria: '' }); irA('tareas'); }; });
+  }
+
   function vistaPanel(v) {
     const hoy = hoyISO(), en14 = sumar(hoy, 14), hace7 = sumar(hoy, -7);
     const abiertas = datos.tareas.filter((t) => t.estado !== 'completada');
@@ -569,7 +654,16 @@
       $('#crearP').onclick = () => editarProyecto(); return;
     }
 
-    v.innerHTML = `
+    const selector = `<div class="barra panel-selector"><div class="campo"><label>Ver resumen de</label><select id="panelProy">${opciones(datos.proyectos.map((p) => [p.id, p.nombre]), panel.proyecto, 'Todos los proyectos')}</select></div></div>`;
+    const pSel = proyecto(panel.proyecto);
+    if (pSel) {
+      v.innerHTML = selector; resumenProyecto(v, pSel);
+      $('#panelProy').onchange = (e) => { panel.proyecto = e.target.value; render(); };
+      return;
+    }
+    panel.proyecto = '';
+
+    v.innerHTML = selector + `
       <div class="kpis">
         <div class="tarjeta kpi"><div class="valor">${activas.length}</div><div class="etiqueta">Proyectos en curso</div></div>
         <div class="tarjeta kpi"><div class="valor">${abiertas.length}</div><div class="etiqueta">Tareas abiertas</div></div>
@@ -581,7 +675,7 @@
         <div class="tarjeta"><h3>Avance por proyecto</h3>
           ${activas.map((p) => { const av = avanceProyecto(p.id); const r = rangoProyecto(p.id); return `<div style="margin-bottom:14px;cursor:pointer" data-proy="${p.id}">
             <div class="fila-meta"><span style="color:var(--texto);font-weight:600"><span class="punto" style="background:${p.color}"></span>${esc(p.nombre)}</span><span>${av}%</span></div>
-            ${barra(av, p.color)}<div class="fila-meta"><span>${fmt(r.ini)} → ${fmt(r.fin)}</span><span>${tareasDe(p.id).filter((t) => t.estado !== 'completada').length} abiertas</span></div></div>`; }).join('') || '<p class="muted">No hay proyectos activas.</p>'}
+            ${barra(av, p.color)}<div class="fila-meta"><span>${fmt(r.ini)} → ${fmt(r.fin)}</span><span>${tareasDe(p.id).filter((t) => t.estado !== 'completada').length} abiertas</span></div></div>`; }).join('') || '<p class="muted">No hay proyectos activos.</p>'}
         </div>
         <div class="tarjeta"><h3>Vencidas</h3><ul class="lista-simple">${vencidas.map(filaTareaLista).join('') || '<p class="muted">Nada vencido 🎉</p>'}</ul></div>
         <div class="tarjeta"><h3>Vencen en los próximos 14 días</h3><ul class="lista-simple">${proximas.map(filaTareaLista).join('') || '<p class="muted">Sin entregas próximas.</p>'}</ul></div>
@@ -590,6 +684,8 @@
         </div>
       </div>`;
     enlazarComunes(v);
+    $('#panelProy').onchange = (e) => { panel.proyecto = e.target.value; render(); };
+    $$('[data-proy]', v).forEach((e) => { e.onclick = () => { panel.proyecto = e.dataset.proy; render(); window.scrollTo(0, 0); }; });
   }
 
   function enlazarComunes(v) {

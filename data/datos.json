@@ -153,7 +153,13 @@
       "prioridad": "alta",
       "hito": false,
       "dependencias": [],
-      "comentarios": [],
+      "comentarios": [
+        {
+          "autor": "Ana Gómez",
+          "fecha": "2026-12-14",
+          "texto": "Llevo 38 artículos revisados; falta la base de Scopus."
+        }
+      ],
       "faseId": "f-prep",
       "categoriaId": "c-doc",
       "valores": {
@@ -178,7 +184,13 @@
       "dependencias": [
         "t-1"
       ],
-      "comentarios": [],
+      "comentarios": [
+        {
+          "autor": "Luis Martínez",
+          "fecha": "2026-12-15",
+          "texto": "Primer borrador del cuestionario listo para revisión."
+        }
+      ],
       "faseId": "f-prep",
       "categoriaId": "c-doc",
       "valores": {
