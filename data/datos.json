@@ -156,7 +156,8 @@
         }
       ],
       "tipo": "nota",
-      "documento": "documentos/p-juec.pdf"
+      "documento": "documentos/p-juec.pdf",
+      "avanceBinario": true
     },
     {
       "id": "p-juek",
@@ -253,7 +254,8 @@
         }
       ],
       "tipo": "nota",
-      "documento": "documentos/p-juek.pdf"
+      "documento": "documentos/p-juek.pdf",
+      "avanceBinario": true
     },
     {
       "id": "p-tcinf",
@@ -336,7 +338,8 @@
         }
       ],
       "tipo": "evaluacion",
-      "documento": "documentos/p-tcinf.pdf"
+      "documento": "documentos/p-tcinf.pdf",
+      "avanceBinario": true
     },
     {
       "id": "p-tcnota",
@@ -429,7 +432,8 @@
         }
       ],
       "tipo": "nota",
-      "documento": "documentos/p-tcnota.pdf"
+      "documento": "documentos/p-tcnota.pdf",
+      "avanceBinario": true
     },
     {
       "id": "p-fest",
@@ -522,7 +526,8 @@
         }
       ],
       "tipo": "nota",
-      "documento": "documentos/p-fest.pdf"
+      "documento": "documentos/p-fest.pdf",
+      "avanceBinario": true
     },
     {
       "id": "p-te",
@@ -601,7 +606,8 @@
         }
       ],
       "tipo": "dts",
-      "documento": "documentos/p-te.pdf"
+      "documento": "documentos/p-te.pdf",
+      "avanceBinario": true
     },
     {
       "id": "p-mov",
@@ -684,7 +690,8 @@
         }
       ],
       "tipo": "dts",
-      "documento": "documentos/p-mov.pdf"
+      "documento": "documentos/p-mov.pdf",
+      "avanceBinario": true
     },
     {
       "id": "p-festv6",
@@ -763,7 +770,8 @@
         }
       ],
       "tipo": "nota",
-      "documento": "documentos/p-festv6.pdf"
+      "documento": "documentos/p-festv6.pdf",
+      "avanceBinario": true
     },
     {
       "id": "p-tir",
@@ -846,7 +854,8 @@
         }
       ],
       "tipo": "nota",
-      "documento": "documentos/p-tir.pdf"
+      "documento": "documentos/p-tir.pdf",
+      "avanceBinario": true
     },
     {
       "id": "p-auto",
@@ -925,7 +934,8 @@
         }
       ],
       "tipo": "nota",
-      "documento": "documentos/p-auto.pdf"
+      "documento": "documentos/p-auto.pdf",
+      "avanceBinario": true
     },
     {
       "id": "p-tyt",
@@ -1004,7 +1014,8 @@
         }
       ],
       "tipo": "evaluacion",
-      "documento": "documentos/p-tyt.pdf"
+      "documento": "documentos/p-tyt.pdf",
+      "avanceBinario": true
     },
     {
       "id": "p-dif",
@@ -1083,7 +1094,8 @@
         }
       ],
       "tipo": "diagnostico",
-      "documento": "documentos/p-dif.pdf"
+      "documento": "documentos/p-dif.pdf",
+      "avanceBinario": true
     },
     {
       "id": "p-utc",
@@ -1166,7 +1178,8 @@
         }
       ],
       "tipo": "dts",
-      "documento": "documentos/p-utc.pdf"
+      "documento": "documentos/p-utc.pdf",
+      "avanceBinario": true
     },
     {
       "id": "p-bogreg",
@@ -1245,7 +1258,8 @@
         }
       ],
       "tipo": "nota",
-      "documento": "documentos/p-bogreg.pdf"
+      "documento": "documentos/p-bogreg.pdf",
+      "avanceBinario": true
     },
     {
       "id": "p-evje",
@@ -1346,7 +1360,8 @@
         }
       ],
       "tipo": "evaluacion",
-      "documento": "documentos/p-evje.pdf"
+      "documento": "documentos/p-evje.pdf",
+      "avanceBinario": true
     }
   ],
   "tareas": [

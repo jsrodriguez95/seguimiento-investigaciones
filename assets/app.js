@@ -97,6 +97,8 @@
   function avanceProyecto(pid) {
     const ts = tareasDe(pid);
     if (!ts.length) return 0;
+    const p = proyecto(pid);
+    if (p && p.avanceBinario) return ts.every((t) => t.estado === 'completada') ? 100 : 0;
     let peso = 0, suma = 0;
     ts.forEach((t) => { const w = duracion(t); peso += w; suma += w * (t.avance || 0); });
     return Math.round(suma / peso);
@@ -465,6 +467,7 @@
         campo('Inicio', `<input type="date" name="inicio" value="${p.inicio || ''}">`),
         campo('Fin previsto', `<input type="date" name="fin" value="${p.fin || ''}">`),
         campo('Color', `<input type="color" name="color" value="${p.color}">`),
+        campo('Cálculo del avance', `<div class="casillas"><label><input type="checkbox" name="avanceBinario" ${p.avanceBinario ? 'checked' : ''}>Todo o nada: 100% solo si todas las tareas están completadas, 0% si no</label></div>`),
         campo('Documento (PDF)', `<input name="documento" placeholder="documentos/archivo.pdf o enlace https://…" value="${esc(p.documento || '')}">`),
         otros.length ? campo('Copiar estructura de otro proyecto', `<div style="display:flex;gap:6px"><select id="copiarDe">${opciones(otros.map((x) => [x.id, x.nombre]), '', '—')}</select><button type="button" id="btnCopiar">Copiar</button></div>`) : '<div></div>',
         campo('Descripción / objetivo', `<textarea name="descripcion">${esc(p.descripcion)}</textarea>`, true),
@@ -494,7 +497,7 @@
         c.querySelector('[name="nombre"]').focus();
       },
       alGuardar: (c) => {
-        Object.assign(p, { nombre: val(c, 'nombre'), tipo: val(c, 'tipo'), lider: val(c, 'lider'), estado: val(c, 'estado'), inicio: val(c, 'inicio'), fin: val(c, 'fin'), color: val(c, 'color'), descripcion: val(c, 'descripcion'), documento: val(c, 'documento') });
+        Object.assign(p, { nombre: val(c, 'nombre'), tipo: val(c, 'tipo'), lider: val(c, 'lider'), estado: val(c, 'estado'), inicio: val(c, 'inicio'), fin: val(c, 'fin'), color: val(c, 'color'), descripcion: val(c, 'descripcion'), documento: val(c, 'documento'), avanceBinario: !!$('[name="avanceBinario"]', c).checked });
         p.ficha = ficha.filter((f) => f.etiqueta.trim() || f.valor.trim()).map((f) => ({ etiqueta: f.etiqueta.trim(), valor: f.valor.trim() }));
         p.hitos = fases.filter((h) => h.nombre.trim()).map((h) => ({ id: h.id, nombre: h.nombre.trim(), color: h.color, fecha: h.fecha || '' }));
         p.categorias = categorias.filter((x) => x.nombre.trim()).map((x) => ({ id: x.id, nombre: x.nombre.trim(), color: x.color }));
