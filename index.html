@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Seguimiento de investigaciones</title>
-  <meta name="claude:search" content="Herramienta para seguir proyectos de investigación con un equipo de asistentes. Permite asignar tareas, ver un diagrama de Gantt, un tablero tipo kanban y el avance de cada proyecto. Interfaz clara con pestañas de panel, tareas, Gantt, investigaciones y equipo.">
+  <title>Seguimiento de proyectos</title>
+  <meta name="claude:search" content="Herramienta para seguir proyectos de investigación con un equipo de asistentes. Permite asignar tareas, ver un diagrama de Gantt, un tablero tipo kanban y el avance de cada proyecto. Interfaz clara con pestañas de panel, tareas, Gantt, proyectos y equipo.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><path d=%22M8 1l7 7-7 7-7-7z%22 fill=%22%232457d6%22/></svg>">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
@@ -13,7 +13,7 @@
     <div class="brand">
       <span class="logo">◆</span>
       <div>
-        <h1>Seguimiento de investigaciones</h1>
+        <h1>Seguimiento de proyectos</h1>
         <p id="subtitulo" class="muted">Cargando…</p>
       </div>
     </div>
@@ -21,10 +21,11 @@
       <button data-vista="panel" class="activa">Panel</button>
       <button data-vista="tareas">Tareas</button>
       <button data-vista="gantt">Gantt</button>
-      <button data-vista="proyectos">Investigaciones</button>
+      <button data-vista="proyectos">Proyectos</button>
       <button data-vista="equipo">Equipo</button>
     </nav>
     <div class="acciones">
+      <button id="btnNuevoProyecto">+ Nuevo proyecto</button>
       <span id="estadoGuardado" class="pill"></span>
       <button id="btnGuardar" class="primario" disabled>Guardar en GitHub</button>
       <button id="btnAjustes" class="icono" title="Ajustes">⚙</button>

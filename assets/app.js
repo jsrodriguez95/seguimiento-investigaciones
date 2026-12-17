@@ -1,4 +1,4 @@
-/* Seguimiento de investigaciones
+/* Seguimiento de proyectos
  * Sitio estático (GitHub Pages). Los datos viven en un archivo JSON del repositorio
  * y se guardan con la API de GitHub usando un token personal de cada usuario.
  */
@@ -69,6 +69,7 @@
   const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   const fmt = (iso) => { if (!iso) return '—'; const [y, m, d] = iso.split('-'); return `${+d} ${MESES[+m - 1]} ${y}`; };
   const fmtCorto = (iso) => { if (!iso) return '—'; const [, m, d] = iso.split('-'); return `${+d} ${MESES[+m - 1]}`; };
+  const plural = (n, palabra) => `${n} ${palabra}${n === 1 ? '' : 's'}`;
   const iniciales = (n) => (n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0].toUpperCase()).join('');
 
   const proyecto = (id) => datos.proyectos.find((p) => p.id === id);
@@ -240,7 +241,7 @@
   const val = (c, n) => { const e = c.querySelector(`[name="${n}"]`); return e ? e.value.trim() : ''; };
   const marcados = (c, n) => $$(`[name="${n}"]:checked`, c).map((e) => e.value);
 
-  // ---------- Estructura propia de cada investigación ----------
+  // ---------- Estructura propia de cada proyecto ----------
   const TIPOS_CAMPO = [['texto', 'Texto'], ['numero', 'Número'], ['fecha', 'Fecha'], ['lista', 'Lista de opciones'], ['casilla', 'Sí / no'], ['enlace', 'Enlace (URL)']];
   const fase = (p, id) => (p && p.fases || []).find((f) => f.id === id);
   const categoria = (p, id) => (p && p.categorias || []).find((c) => c.id === id);
@@ -314,13 +315,13 @@
       asignados: [], inicio: hoyISO(), fin: sumar(hoyISO(), 7), avance: 0, estado: 'pendiente', prioridad: 'media',
       hito: false, dependencias: [], comentarios: [], faseId: '', categoriaId: '', valores: {},
     }, preset) : tarea(id);
-    if (!datos.proyectos.length) { toast('Primero crea una investigación.'); return; }
+    if (!datos.proyectos.length) { toast('Primero crea un proyecto.'); return; }
 
     const depsHtml = (pid) => {
       const otras = tareasDe(pid).filter((x) => x.id !== t.id);
-      return otras.length ? `<div class="casillas">${otras.map((x) => `<label><input type="checkbox" name="dependencias" value="${x.id}" ${t.dependencias.includes(x.id) ? 'checked' : ''}>${esc(x.titulo)}</label>`).join('')}</div>` : '<span class="muted">No hay otras tareas en esta investigación.</span>';
+      return otras.length ? `<div class="casillas">${otras.map((x) => `<label><input type="checkbox" name="dependencias" value="${x.id}" ${t.dependencias.includes(x.id) ? 'checked' : ''}>${esc(x.titulo)}</label>`).join('')}</div>` : '<span class="muted">No hay otras tareas en este proyecto.</span>';
     };
-    // Fase, categoría y campos propios de la investigación elegida
+    // Fase, categoría y campos propios del proyecto elegido
     const extraHtml = (pid) => {
       const p = proyecto(pid) || {};
       const partes = [];
@@ -331,7 +332,7 @@
     };
     const cuerpo = [
       campo('Título', `<input name="titulo" required value="${esc(t.titulo)}">`, true),
-      campo('Investigación', `<select name="proyectoId">${opciones(datos.proyectos.map((p) => [p.id, p.nombre]), t.proyectoId)}</select>`),
+      campo('Proyecto', `<select name="proyectoId">${opciones(datos.proyectos.map((p) => [p.id, p.nombre]), t.proyectoId)}</select>`),
       campo('Estado', `<select name="estado">${opciones(ESTADOS, t.estado)}</select>`),
       `<div class="completo sub-grid" id="extraCont">${extraHtml(t.proyectoId)}</div>`,
       campo('Asignada a', datos.asistentes.length ? `<div class="casillas">${datos.asistentes.map((a) => `<label><input type="checkbox" name="asignados" value="${a.id}" ${t.asignados.includes(a.id) ? 'checked' : ''}><span class="punto" style="background:${a.color}"></span>${esc(a.nombre)}</label>`).join('')}</div>` : '<span class="muted">Agrega asistentes en la pestaña Equipo.</span>', true),
@@ -393,7 +394,7 @@
     const otros = datos.proyectos.filter((x) => x.id !== p.id && ((x.fases || []).length || (x.categorias || []).length || (x.campos || []).length || (x.ficha || []).length));
 
     abrirModal({
-      titulo: nueva ? 'Nueva investigación' : 'Editar investigación',
+      titulo: nueva ? 'Nuevo proyecto' : 'Editar proyecto',
       ancho: true,
       cuerpo: [
         campo('Nombre', `<input name="nombre" required value="${esc(p.nombre)}">`, true),
@@ -402,12 +403,12 @@
         campo('Inicio', `<input type="date" name="inicio" value="${p.inicio || ''}">`),
         campo('Fin previsto', `<input type="date" name="fin" value="${p.fin || ''}">`),
         campo('Color', `<input type="color" name="color" value="${p.color}">`),
-        otros.length ? campo('Copiar estructura de otra investigación', `<div style="display:flex;gap:6px"><select id="copiarDe">${opciones(otros.map((x) => [x.id, x.nombre]), '', '—')}</select><button type="button" id="btnCopiar">Copiar</button></div>`) : '<div></div>',
+        otros.length ? campo('Copiar estructura de otro proyecto', `<div style="display:flex;gap:6px"><select id="copiarDe">${opciones(otros.map((x) => [x.id, x.nombre]), '', '—')}</select><button type="button" id="btnCopiar">Copiar</button></div>`) : '<div></div>',
         campo('Descripción / objetivo', `<textarea name="descripcion">${esc(p.descripcion)}</textarea>`, true),
-        `<div class="completo seccion-form"><h3>Ficha de la investigación</h3><p class="ayuda">Datos libres que quieras registrar: financiador, código, aval ético, convocatoria, enlaces…</p><div id="edFicha"></div></div>`,
+        `<div class="completo seccion-form"><h3>Ficha del proyecto</h3><p class="ayuda">Datos libres que quieras registrar: financiador, código, aval ético, convocatoria, enlaces…</p><div id="edFicha"></div></div>`,
         `<div class="completo seccion-form"><h3>Fases o etapas</h3><p class="ayuda">Agrupan las tareas en el Gantt y permiten filtrar. Las fechas son opcionales; si las dejas vacías se calculan con las tareas.</p><div id="edFases"></div></div>`,
         `<div class="completo seccion-form"><h3>Categorías de tarea</h3><p class="ayuda">Por ejemplo: Entregable, Trabajo de campo, Escritura, Administrativo.</p><div id="edCategorias"></div></div>`,
-        `<div class="completo seccion-form"><h3>Campos personalizados de las tareas</h3><p class="ayuda">Información extra que se pide en cada tarea de esta investigación. Para "Lista de opciones", escribe las opciones separadas por comas. Marca "En lista" para verlo como columna.</p><div id="edCampos"></div></div>`,
+        `<div class="completo seccion-form"><h3>Campos personalizados de las tareas</h3><p class="ayuda">Información extra que se pide en cada tarea de este proyecto. Para "Lista de opciones", escribe las opciones separadas por comas. Marca "En lista" para verlo como columna.</p><div id="edCampos"></div></div>`,
       ].join(''),
       alAbrir: (c) => {
         const montar = () => {
@@ -447,7 +448,7 @@
       },
       alEliminar: nueva ? null : () => {
         const n = tareasDe(p.id).length;
-        if (n && !confirm(`Esta investigación tiene ${n} tareas que también se eliminarán. ¿Continuar?`)) return;
+        if (n && !confirm(`Este proyecto tiene ${n} tareas que también se eliminarán. ¿Continuar?`)) return;
         datos.proyectos = datos.proyectos.filter((x) => x.id !== p.id);
         datos.tareas = datos.tareas.filter((x) => x.proyectoId !== p.id);
         cambio();
@@ -564,28 +565,28 @@
     const activas = datos.proyectos.filter((p) => p.estado === 'activa' || p.estado === 'planeacion');
 
     if (!datos.proyectos.length) {
-      v.innerHTML = `<div class="tarjeta vacio"><h2>Aún no hay investigaciones</h2><p>Empieza creando tu primera investigación y agrega a tu equipo.</p><button class="primario" id="crearP">Crear investigación</button></div>`;
+      v.innerHTML = `<div class="tarjeta vacio"><h2>Aún no hay proyectos</h2><p>Empieza creando tu primer proyecto y agrega a tu equipo.</p><button class="primario" id="crearP">Crear proyecto</button></div>`;
       $('#crearP').onclick = () => editarProyecto(); return;
     }
 
     v.innerHTML = `
       <div class="kpis">
-        <div class="tarjeta kpi"><div class="valor">${activas.length}</div><div class="etiqueta">Investigaciones en curso</div></div>
+        <div class="tarjeta kpi"><div class="valor">${activas.length}</div><div class="etiqueta">Proyectos en curso</div></div>
         <div class="tarjeta kpi"><div class="valor">${abiertas.length}</div><div class="etiqueta">Tareas abiertas</div></div>
         <div class="tarjeta kpi"><div class="valor ${vencidas.length ? 'vencida' : ''}">${vencidas.length}</div><div class="etiqueta">Tareas vencidas</div></div>
         <div class="tarjeta kpi"><div class="valor">${bloqueadas.length}</div><div class="etiqueta">Bloqueadas</div></div>
         <div class="tarjeta kpi"><div class="valor">${completadasSemana}</div><div class="etiqueta">Completadas últimos 7 días</div></div>
       </div>
       <div class="grid">
-        <div class="tarjeta"><h3>Avance por investigación</h3>
+        <div class="tarjeta"><h3>Avance por proyecto</h3>
           ${activas.map((p) => { const av = avanceProyecto(p.id); const r = rangoProyecto(p.id); return `<div style="margin-bottom:14px;cursor:pointer" data-proy="${p.id}">
             <div class="fila-meta"><span style="color:var(--texto);font-weight:600"><span class="punto" style="background:${p.color}"></span>${esc(p.nombre)}</span><span>${av}%</span></div>
-            ${barra(av, p.color)}<div class="fila-meta"><span>${fmt(r.ini)} → ${fmt(r.fin)}</span><span>${tareasDe(p.id).filter((t) => t.estado !== 'completada').length} abiertas</span></div></div>`; }).join('') || '<p class="muted">No hay investigaciones activas.</p>'}
+            ${barra(av, p.color)}<div class="fila-meta"><span>${fmt(r.ini)} → ${fmt(r.fin)}</span><span>${tareasDe(p.id).filter((t) => t.estado !== 'completada').length} abiertas</span></div></div>`; }).join('') || '<p class="muted">No hay proyectos activas.</p>'}
         </div>
         <div class="tarjeta"><h3>Vencidas</h3><ul class="lista-simple">${vencidas.map(filaTareaLista).join('') || '<p class="muted">Nada vencido 🎉</p>'}</ul></div>
         <div class="tarjeta"><h3>Vencen en los próximos 14 días</h3><ul class="lista-simple">${proximas.map(filaTareaLista).join('') || '<p class="muted">Sin entregas próximas.</p>'}</ul></div>
         <div class="tarjeta"><h3>Carga del equipo</h3>
-          ${datos.asistentes.map((a) => { const ts = abiertas.filter((t) => t.asignados.includes(a.id)); const ven = ts.filter(estaVencida).length; return `<div class="fila-meta" style="color:var(--texto);cursor:pointer" data-asis="${a.id}"><span><span class="punto" style="background:${a.color}"></span>${esc(a.nombre)}</span><span>${ts.length} abiertas${ven ? ` · <span class="vencida">${ven} vencidas</span>` : ''}</span></div>`; }).join('') || '<p class="muted">Agrega integrantes en la pestaña Equipo.</p>'}
+          ${datos.asistentes.map((a) => { const ts = abiertas.filter((t) => t.asignados.includes(a.id)); const ven = ts.filter(estaVencida).length; return `<div class="fila-meta" style="color:var(--texto);cursor:pointer" data-asis="${a.id}"><span><span class="punto" style="background:${a.color}"></span>${esc(a.nombre)}</span><span>${ts.length} abiertas${ven ? ` · <span class="vencida">${plural(ven, 'vencida')}</span>` : ''}</span></div>`; }).join('') || '<p class="muted">Agrega integrantes en la pestaña Equipo.</p>'}
         </div>
       </div>`;
     enlazarComunes(v);
@@ -612,7 +613,7 @@
 
   function barraFiltros(extra = '') {
     return `
-      <div class="campo"><label>Investigación</label><select id="fProy">${opciones(datos.proyectos.map((p) => [p.id, p.nombre]), filtros.proyecto, 'Todas')}</select></div>
+      <div class="campo"><label>Proyecto</label><select id="fProy">${opciones(datos.proyectos.map((p) => [p.id, p.nombre]), filtros.proyecto, 'Todas')}</select></div>
       <div class="campo"><label>Asignada a</label><select id="fAsis">${opciones([...datos.asistentes.map((a) => [a.id, a.nombre]), ['_ninguno', 'Sin asignar']], filtros.asistente, 'Todos')}</select></div>
       ${extra}`;
   }
@@ -635,7 +636,7 @@
       <div id="contTareas"></div>`;
     const cont = $('#contTareas');
     if (filtros.modo === 'tabla') {
-      cont.innerHTML = ts.length ? `<div class="tabla-envoltorio"><table><thead><tr><th>Tarea</th>${pSel ? '' : '<th>Investigación</th>'}<th>Fase / categoría</th>${colsExtra.map((cf) => `<th>${esc(cf.nombre)}</th>`).join('')}<th>Asignada a</th><th>Inicio</th><th>Fin</th><th style="width:140px">Avance</th><th>Estado</th></tr></thead><tbody>
+      cont.innerHTML = ts.length ? `<div class="tabla-envoltorio"><table><thead><tr><th>Tarea</th>${pSel ? '' : '<th>Proyecto</th>'}<th>Fase / categoría</th>${colsExtra.map((cf) => `<th>${esc(cf.nombre)}</th>`).join('')}<th>Asignada a</th><th>Inicio</th><th>Fin</th><th style="width:140px">Avance</th><th>Estado</th></tr></thead><tbody>
         ${ts.map((t) => { const p = proyecto(t.proyectoId) || {}; return `<tr class="clic" data-tarea="${t.id}">
           <td>${t.hito ? '◆ ' : ''}${esc(t.titulo)}${t.prioridad === 'alta' ? ' <span class="vencida" title="Prioridad alta">!</span>' : ''}</td>
           ${pSel ? '' : `<td><span class="punto" style="background:${p.color || '#999'}"></span>${esc(p.nombre || '—')}</td>`}
@@ -687,10 +688,10 @@
 
     v.innerHTML = `
       <div class="barra">
-        <div class="campo"><label>Investigación</label><select id="gProy">${opciones(datos.proyectos.map((p) => [p.id, p.nombre]), gantt.proyecto, 'Todas')}</select></div>
+        <div class="campo"><label>Proyecto</label><select id="gProy">${opciones(datos.proyectos.map((p) => [p.id, p.nombre]), gantt.proyecto, 'Todas')}</select></div>
         <div class="campo"><label>Asignada a</label><select id="gAsis">${opciones(datos.asistentes.map((a) => [a.id, a.nombre]), gantt.asistente, 'Todos')}</select></div>
         <div class="campo"><label>Escala</label><select id="gEsc">${opciones([['dia', 'Días'], ['semana', 'Semanas'], ['mes', 'Meses']], gantt.escala)}</select></div>
-        <div class="campo"><label>Color de barras</label><select id="gColor">${opciones([['proyecto', 'Por investigación'], ['asistente', 'Por asistente'], ['estado', 'Por estado'], ['categoria', 'Por categoría'], ['fase', 'Por fase']], gantt.colorPor)}</select></div>
+        <div class="campo"><label>Color de barras</label><select id="gColor">${opciones([['proyecto', 'Por proyecto'], ['asistente', 'Por asistente'], ['estado', 'Por estado'], ['categoria', 'Por categoría'], ['fase', 'Por fase']], gantt.colorPor)}</select></div>
         <span class="espacio"></span>
         <button id="gHoy">Ir a hoy</button>
         <button class="primario" id="gNueva">+ Nueva tarea</button>
@@ -707,7 +708,7 @@
     const todas = proys.flatMap((p) => tareasDe(p.id).filter(filtraT));
     const fechas = [...todas.flatMap((t) => [t.inicio, t.fin]), ...proys.flatMap((p) => [p.inicio, p.fin, ...p.fases.flatMap((f) => [f.inicio, f.fin])]), hoyISO()].filter(Boolean).sort();
     const cont = $('#ganttCont');
-    if (!proys.length) { cont.innerHTML = '<div class="vacio">No hay investigaciones.</div>'; return; }
+    if (!proys.length) { cont.innerHTML = '<div class="vacio">No hay proyectos.</div>'; return; }
 
     // Rango con margen, alineado a inicio de semana/mes
     let ini = sumar(fechas[0], -7), fin = sumar(fechas[fechas.length - 1], 21);
@@ -749,7 +750,7 @@
       return p.color;
     };
 
-    let filas = `<div class="g-fila g-cabecera"><div class="g-etiqueta">Investigación / tarea</div>
+    let filas = `<div class="g-fila g-cabecera"><div class="g-etiqueta">Proyecto / tarea</div>
       <div class="g-linea" style="width:${ancho}px"><div class="g-escala superior">${sup}</div><div class="g-escala">${inf}</div></div></div>`;
 
     proys.forEach((p) => {
@@ -796,17 +797,17 @@
   }
 
   function vistaProyectos(v) {
-    v.innerHTML = `<div class="barra"><h2 style="margin:0">Investigaciones</h2><span class="espacio"></span><button class="primario" id="nuevoP">+ Nueva investigación</button></div>
+    v.innerHTML = `<div class="barra"><h2 style="margin:0">Proyectos</h2><span class="espacio"></span><button class="primario" id="nuevoP">+ Nuevo proyecto</button></div>
       <div class="grid">${datos.proyectos.map((p) => {
         const ts = tareasDe(p.id); const av = avanceProyecto(p.id); const r = rangoProyecto(p.id);
         const equipo = [...new Set(ts.flatMap((t) => t.asignados))];
         const ven = ts.filter(estaVencida).length;
         return `<div class="tarjeta" style="border-top:4px solid ${p.color}">
-          <div class="fila-meta" style="margin-top:0"><span class="etiqueta-estado e-${p.estado === 'activa' ? 'en_progreso' : p.estado === 'finalizada' ? 'completada' : p.estado === 'pausada' ? 'bloqueada' : 'pendiente'}">${esc(NOMBRE_ESTADO_P[p.estado] || p.estado)}</span><span>${p.fases.length} fases · ${p.categorias.length} categorías · ${p.campos.length} campos</span></div>
+          <div class="fila-meta" style="margin-top:0"><span class="etiqueta-estado e-${p.estado === 'activa' ? 'en_progreso' : p.estado === 'finalizada' ? 'completada' : p.estado === 'pausada' ? 'bloqueada' : 'pendiente'}">${esc(NOMBRE_ESTADO_P[p.estado] || p.estado)}</span><span>${plural(p.fases.length, 'fase')} · ${plural(p.categorias.length, 'categoría')} · ${plural(p.campos.length, 'campo')}</span></div>
           <h3>${esc(p.nombre)}</h3>
           <p class="muted" style="margin-bottom:10px">${esc(p.descripcion || '')}</p>
           <div class="fila-meta"><span>Avance</span><span>${av}%</span></div>${barra(av, p.color)}
-          <div class="fila-meta"><span>${fmt(r.ini)} → ${fmt(r.fin)}</span><span>${ts.filter((t) => t.estado === 'completada').length}/${ts.length} tareas${ven ? ` · <span class="vencida">${ven} vencidas</span>` : ''}</span></div>
+          <div class="fila-meta"><span>${fmt(r.ini)} → ${fmt(r.fin)}</span><span>${ts.filter((t) => t.estado === 'completada').length}/${ts.length} tareas${ven ? ` · <span class="vencida">${plural(ven, 'vencida')}</span>` : ''}</span></div>
           <div class="fila-meta"><span>${p.lider ? 'IP: ' + esc(p.lider) : ''}</span><span>${avatares(equipo)}</span></div>
           ${p.ficha.length ? `<dl class="ficha-p">${p.ficha.map((f) => `<dt>${esc(f.etiqueta)}</dt><dd>${/^https?:\/\//i.test(f.valor) ? `<a href="${esc(f.valor)}" target="_blank" rel="noopener">${esc(f.valor)}</a>` : esc(f.valor) || '—'}</dd>`).join('')}</dl>` : ''}
           ${p.fases.length ? `<div class="fases-p">${p.fases.map((f) => { const tf = ts.filter((t) => t.faseId === f.id && !t.hito); const a = tf.length ? Math.round(tf.reduce((s2, t) => s2 + t.avance, 0) / tf.length) : 0; return `<div><div class="fila-meta"><span><span class="punto" style="background:${f.color}"></span>${esc(f.nombre)}</span><span>${tf.length ? a + '%' : 'sin tareas'}</span></div>${barra(a, f.color)}</div>`; }).join('')}</div>` : ''}
@@ -817,7 +818,8 @@
             <span class="espacio"></span>
             <button class="chico" data-editp="${p.id}">Editar</button>
           </div></div>`;
-      }).join('') || '<div class="tarjeta vacio">Aún no hay investigaciones.</div>'}</div>`;
+      }).join('')}<button class="tarjeta nuevo-p" id="nuevoP2">+ Agregar un proyecto</button></div>`;
+    $('#nuevoP2').onclick = () => editarProyecto();
     $('#nuevoP').onclick = () => editarProyecto();
     $$('[data-gantt]', v).forEach((e) => { e.onclick = () => { gantt.proyecto = e.dataset.gantt; irA('gantt'); }; });
     $$('[data-vertareas]', v).forEach((e) => { e.onclick = () => { filtros.proyecto = e.dataset.vertareas; filtros.fase = ''; filtros.categoria = ''; filtros.asistente = ''; irA('tareas'); }; });
@@ -838,7 +840,7 @@
             <div style="flex:1"><h3 style="margin:0">${esc(a.nombre)}</h3><p class="muted">${esc(a.rol || '')}${a.correo ? ' · ' + esc(a.correo) : ''}</p></div>
             <button class="chico" data-edita="${a.id}">Editar</button>
           </div>
-          <div class="fila-meta"><span>${abiertas.length} abiertas · ${ts.length - abiertas.length} completadas</span>${ven ? `<span class="vencida">${ven} vencidas</span>` : ''}</div>
+          <div class="fila-meta"><span>${abiertas.length} abiertas · ${ts.length - abiertas.length} completadas</span>${ven ? `<span class="vencida">${plural(ven, 'vencida')}</span>` : ''}</div>
           <div class="fila-meta"><span>${proys.map((p) => `<span class="punto" style="background:${p.color}" title="${esc(p.nombre)}"></span>`).join('')}${proys.map((p) => esc(p.nombre)).join(', ')}</span></div>
           <ul class="lista-simple">${abiertas.slice(0, 6).map(filaTareaLista).join('') || '<p class="muted">Sin tareas abiertas.</p>'}</ul>
           ${abiertas.length > 6 ? `<button class="chico" data-asis="${a.id}">Ver las ${abiertas.length}</button>` : ''}
@@ -855,6 +857,7 @@
   $$('#tabs button').forEach((b) => { b.onclick = () => irA(b.dataset.vista); });
   $('#btnGuardar').onclick = guardar;
   $('#btnAjustes').onclick = abrirAjustes;
+  $('#btnNuevoProyecto').onclick = () => editarProyecto();
   window.addEventListener('beforeunload', (e) => { if (sucio) { e.preventDefault(); e.returnValue = ''; } });
   document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (sucio) guardar(); } });
   cargar();

@@ -29,7 +29,7 @@
   "proyectos": [
     {
       "id": "p-ejemplo1",
-      "nombre": "Investigación de ejemplo A",
+      "nombre": "Proyecto de ejemplo A",
       "descripcion": "Proyecto de muestra para ver cómo funciona el sitio. Puedes editarlo o eliminarlo.",
       "lider": "Sebastián Rodríguez",
       "inicio": "2026-12-01",
@@ -123,7 +123,7 @@
     },
     {
       "id": "p-ejemplo2",
-      "nombre": "Investigación de ejemplo B",
+      "nombre": "Proyecto de ejemplo B",
       "descripcion": "Segundo proyecto de muestra.",
       "lider": "Sebastián Rodríguez",
       "inicio": "2027-01-11",
